@@ -48,7 +48,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
             return DecisionTreeClassifier(max_depth=p["max_depth"], min_samples_split=p["min_samples_split"],
                                           criterion=p["criterion"], random_state=seed)
         return RandomForestClassifier(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
-                                      random_state=seed, n_jobs=-1)
+                                      random_state=seed, n_jobs=1)
     if algo == "Regresi Linear":
         return LinearRegression(fit_intercept=p["fit_intercept"])
     if algo == "K-Nearest Neighbors":
@@ -57,7 +57,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
         return DecisionTreeRegressor(max_depth=p["max_depth"], min_samples_split=p["min_samples_split"],
                                      random_state=seed)
     return RandomForestRegressor(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
-                                 random_state=seed, n_jobs=-1)
+                                 random_state=seed, n_jobs=1)
 
 
 def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:

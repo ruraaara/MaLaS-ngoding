@@ -1,0 +1,5 @@
+# Paket tambahan untuk PythonAnywhere.
+# pandas, numpy, scikit-learn, dan scipy sudah terpasang bawaan di PythonAnywhere.
+fastapi
+python-multipart
+a2wsgi

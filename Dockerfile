@@ -1,7 +1,7 @@
-# Image untuk Hugging Face Spaces (Docker SDK). Juga bisa dipakai di host lain yang mendukung Docker.
+# (Alternatif) image Docker untuk host yang mendukung container.
 FROM python:3.13-slim
 
-# Spaces menjalankan container sebagai user id 1000
+# Jalankan sebagai user biasa (bukan root)
 RUN useradd -m -u 1000 user
 USER user
 ENV PATH="/home/user/.local/bin:$PATH" \

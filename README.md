@@ -1,19 +1,8 @@
----
-title: MaLaS ngoding
-emoji: 🐾
-colorFrom: purple
-colorTo: green
-sdk: docker
-app_port: 7860
-pinned: false
-short_description: Analisis supervised & clustering tanpa ngoding
----
-
 # MaLaS ngoding ✦
 
 **MaLaS ngoding** adalah web app untuk mata kuliah **Pembelajaran Mesin Statistik**. Pengguna bisa mengunggah dataset CSV, memilih fitur & algoritma, mengatur parameter, lalu melihat hasil **supervised learning** dan **unsupervised learning (clustering)** secara interaktif tanpa menulis kode.
 
-- 🌐 **Aplikasi online:** `https://huggingface.co/spaces/<akun-hf>/malas-ngoding` *(isi setelah deploy)*
+- 🌐 **Aplikasi online:** `https://<username>.pythonanywhere.com` *(isi setelah deploy)*
 - 📦 **Repository:** `https://github.com/<akun>/malas-ngoding` *(isi setelah push)*
 
 ---
@@ -68,7 +57,7 @@ short_description: Analisis supervised & clustering tanpa ngoding
 - **Frontend:** HTML, CSS, JavaScript biasa (tanpa build step)
 - **Animasi:** [GSAP](https://gsap.com/) + ScrollTrigger
 - **Grafik:** [Plotly.js](https://plotly.com/javascript/)
-- **Hosting:** [Hugging Face Spaces](https://huggingface.co/spaces) (Docker, CPU basic gratis)
+- **Hosting:** [PythonAnywhere](https://www.pythonanywhere.com/) (akun gratis, tanpa kartu)
 
 GSAP dan Plotly.js disimpan di `static/vendor/` sehingga aplikasi tidak bergantung pada CDN.
 
@@ -98,7 +87,9 @@ malas-ngoding/
 ├── data/                    # dataset contoh
 ├── scripts/make_samples.py  # pembuat dataset contoh
 ├── requirements.txt
-├── Dockerfile               # deploy ke Hugging Face Spaces
+├── pythonanywhere_wsgi.py   # isi file WSGI untuk deploy di PythonAnywhere
+├── requirements-pythonanywhere.txt
+├── Dockerfile               # (alternatif) deploy berbasis Docker
 ├── render.yaml              # (alternatif) deploy Render
 └── .python-version
 ```
@@ -131,25 +122,27 @@ uvicorn main:app --reload
 ```
 Buka `http://localhost:8000`.
 
-## Deploy ke Hugging Face Spaces (gratis, tanpa kartu)
+## Deploy ke PythonAnywhere (gratis, tanpa kartu)
 
-Header YAML di paling atas README ini (`sdk: docker`, `app_port: 7860`) dibaca oleh Hugging Face, dan `Dockerfile` menjalankan aplikasinya.
+PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `pythonanywhere_wsgi.py` memakai [a2wsgi](https://pypi.org/project/a2wsgi/) sebagai jembatan, jadi `main.py` tidak perlu diubah. pandas, numpy, scikit-learn, dan SciPy sudah terpasang bawaan di PythonAnywhere.
 
-1. Buat akun di [huggingface.co](https://huggingface.co/join), lalu **New → Space**.
-2. Isi nama `malas-ngoding`, pilih **SDK: Docker** → template **Blank**, hardware **CPU basic (free)**, visibility **Public**.
-3. Di tab **Files**, klik **Add file → Upload files**, lalu seret semua isi folder proyek ini (termasuk folder `ml/`, `static/`, `data/`, `Dockerfile`, `README.md`, `requirements.txt`). Klik **Commit**.
-4. Tunggu status berubah dari *Building* menjadi *Running* (±3–5 menit). Aplikasi bisa dibuka di `https://<akun-hf>-malas-ngoding.hf.space`.
+1. Daftar akun **Beginner (gratis)** di [pythonanywhere.com](https://www.pythonanywhere.com/).
+2. Buka tab **Consoles → Bash**, lalu jalankan:
+   ```bash
+   git clone https://github.com/<akun>/malas-ngoding.git
+   cd malas-ngoding
+   python3.13 -m pip install --user -r requirements-pythonanywhere.txt
+   ```
+3. Buka tab **Web → Add a new web app → Next → Manual configuration → Python 3.13 → Next**.
+4. Masih di tab **Web**, klik link **WSGI configuration file**, hapus semua isinya, tempel isi `pythonanywhere_wsgi.py`, ganti `USERNAME` dengan username kamu, lalu **Save**.
+5. Di bagian **Static files** tambahkan: URL `/static/` → Directory `/home/<username>/malas-ngoding/static` (supaya file CSS/JS/grafik disajikan langsung, lebih cepat).
+6. Klik tombol hijau **Reload**, lalu buka `https://<username>.pythonanywhere.com`.
 
-> Space gratis akan "tidur" kalau lama tidak dibuka. Buka link-nya beberapa menit sebelum penilaian/presentasi.
+> ⚠️ Web app akun gratis mati otomatis kalau tidak diperpanjang. Login sebulan sekali dan klik **"Run until 1 month from today"** di tab Web, terutama selama periode penilaian.
+>
+> Kalau mengubah kode: `git pull` di Bash console, lalu klik **Reload** di tab Web.
 
-**Alternatif:** repo ini juga bisa di-deploy ke Render (`render.yaml`) atau host lain yang mendukung Docker/Python.
-
-### Menjalankan dengan Docker (opsional)
-```bash
-docker build -t malas-ngoding .
-docker run -p 7860:7860 malas-ngoding
-```
-Buka `http://localhost:7860`.
+**Alternatif:** repo ini juga punya `Dockerfile` (untuk host berbasis Docker) dan `render.yaml` (untuk Render).
 
 ---
 
@@ -178,6 +171,6 @@ Buka `http://localhost:7860`.
 | Anggota 1 | 0000000001 | Ketua, Supervised Learning | Koordinasi tim, `ml/supervised.py`, metrik evaluasi |
 | Anggota 2 | 0000000002 | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik clustering |
 | Anggota 3 | 0000000003 | UI/UX & Front-end | `static/` (tema, animasi GSAP, grafik Plotly) |
-| Anggota 4 | 0000000004 | Data & Deployment | `ml/data.py`, dataset contoh, `main.py`, deploy Hugging Face, README |
+| Anggota 4 | 0000000004 | Data & Deployment | `ml/data.py`, dataset contoh, `main.py`, deploy PythonAnywhere, README |
 
 *(Ganti tabel ini dan `static/js/team.js` dengan data asli.)*
