@@ -1,0 +1,9 @@
+# Blueprint Render: satu web service gratis yang menyajikan halaman + API
+services:
+  - type: web
+    name: malas-ngoding
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health

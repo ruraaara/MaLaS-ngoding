@@ -1,0 +1,159 @@
+"""Supervised learning: klasifikasi & regresi dengan pipeline scikit-learn.
+
+Alur: pisah train/test -> preprocessing (fit HANYA di data train) -> latih model
+-> prediksi data test -> hitung metrik.
+"""
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix, f1_score,
+                             mean_absolute_error, mean_squared_error, precision_score, r2_score,
+                             recall_score, roc_auc_score, roc_curve)
+from sklearn.model_selection import train_test_split
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+
+CLASSIFICATION = "Klasifikasi"
+REGRESSION = "Regresi"
+
+ALGORITHMS = {
+    CLASSIFICATION: ["Logistic Regression", "K-Nearest Neighbors", "Decision Tree", "Random Forest"],
+    REGRESSION: ["Regresi Linear", "K-Nearest Neighbors", "Decision Tree", "Random Forest"],
+}
+
+
+def detect_task(y: pd.Series) -> str:
+    """Tebak jenis kasus: target non-numerik atau <=10 nilai unik -> klasifikasi."""
+    if not pd.api.types.is_numeric_dtype(y) or y.nunique() <= 10:
+        return CLASSIFICATION
+    return REGRESSION
+
+
+def build_model(task: str, algo: str, p: dict, seed: int):
+    """Buat objek model sesuai pilihan algoritma & parameter dari pengguna."""
+    p = {**p}
+    if "max_depth" in p:  # dari form, 0 berarti "tanpa batas"
+        p["max_depth"] = int(p["max_depth"] or 0) or None
+    if task == CLASSIFICATION:
+        if algo == "Logistic Regression":
+            return LogisticRegression(C=p["C"], max_iter=p["max_iter"])
+        if algo == "K-Nearest Neighbors":
+            return KNeighborsClassifier(n_neighbors=p["n_neighbors"], weights=p["weights"])
+        if algo == "Decision Tree":
+            return DecisionTreeClassifier(max_depth=p["max_depth"], min_samples_split=p["min_samples_split"],
+                                          criterion=p["criterion"], random_state=seed)
+        return RandomForestClassifier(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
+                                      random_state=seed, n_jobs=-1)
+    if algo == "Regresi Linear":
+        return LinearRegression(fit_intercept=p["fit_intercept"])
+    if algo == "K-Nearest Neighbors":
+        return KNeighborsRegressor(n_neighbors=p["n_neighbors"], weights=p["weights"])
+    if algo == "Decision Tree":
+        return DecisionTreeRegressor(max_depth=p["max_depth"], min_samples_split=p["min_samples_split"],
+                                     random_state=seed)
+    return RandomForestRegressor(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
+                                 random_state=seed, n_jobs=-1)
+
+
+def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
+    """Numerik: isi missing pakai median + standardisasi. Kategorik: modus + one-hot."""
+    num = [c for c in X.columns if pd.api.types.is_numeric_dtype(X[c])]
+    cat = [c for c in X.columns if c not in num]
+    return ColumnTransformer([
+        ("num", Pipeline([("imputer", SimpleImputer(strategy="median")),
+                          ("scaler", StandardScaler())]), num),
+        ("cat", Pipeline([("imputer", SimpleImputer(strategy="most_frequent")),
+                          ("onehot", OneHotEncoder(handle_unknown="ignore", max_categories=20,
+                                                   sparse_output=False))]), cat),
+    ])
+
+
+def _importance(pipe: Pipeline) -> pd.DataFrame | None:
+    """Pentingnya fitur: feature_importances_ (pohon) atau |koefisien| (model linear)."""
+    model = pipe.named_steps["model"]
+    names = pipe.named_steps["prep"].get_feature_names_out()
+    names = [n.split("__", 1)[-1] for n in names]
+    if hasattr(model, "feature_importances_"):
+        values, label = model.feature_importances_, "Feature importance"
+    elif hasattr(model, "coef_"):
+        coef = np.atleast_2d(model.coef_)
+        values, label = np.abs(coef).mean(axis=0), "|Koefisien| (fitur terstandardisasi)"
+    else:
+        return None
+    out = pd.DataFrame({"Fitur": names, "Nilai": values, "Jenis": label})
+    return out.sort_values("Nilai", ascending=False).head(15)
+
+
+def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
+        params: dict, test_size: float, seed: int) -> dict:
+    data = df[features + [target]].dropna(subset=[target])
+    X, y = data[features], data[target]
+    notes = []
+    dropped = len(df) - len(data)
+    if dropped:
+        notes.append(f"{dropped} baris dengan target kosong dibuang.")
+
+    stratify = None
+    if task == CLASSIFICATION:
+        y = y.astype(str)
+        if y.value_counts().min() >= 2:
+            stratify = y  # proporsi kelas di train & test dijaga sama
+        else:
+            notes.append("Ada kelas dengan < 2 data, jadi split tidak di-stratify.")
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=test_size, random_state=seed, stratify=stratify)
+
+    pipe = Pipeline([("prep", build_preprocessor(X)),
+                     ("model", build_model(task, algo, params, seed))])
+    pipe.fit(X_train, y_train)
+    y_pred = pipe.predict(X_test)
+
+    result = {
+        "task": task, "algo": algo, "params": params, "target": target, "features": features,
+        "n_train": len(X_train), "n_test": len(X_test), "notes": notes,
+        "importance": _importance(pipe),
+    }
+    pred = X_test.copy()
+    pred[f"{target}_aktual"] = y_test.values
+    pred[f"{target}_prediksi"] = y_pred
+
+    if task == CLASSIFICATION:
+        labels = sorted(y.unique())
+        result["metrics"] = {
+            "Akurasi": accuracy_score(y_test, y_pred),
+            "Presisi (weighted)": precision_score(y_test, y_pred, average="weighted", zero_division=0),
+            "Recall (weighted)": recall_score(y_test, y_pred, average="weighted", zero_division=0),
+            "F1-score (weighted)": f1_score(y_test, y_pred, average="weighted", zero_division=0),
+        }
+        result["labels"] = labels
+        result["confusion"] = confusion_matrix(y_test, y_pred, labels=labels)
+        report = classification_report(y_test, y_pred, labels=labels, output_dict=True, zero_division=0)
+        result["report"] = pd.DataFrame(report).T.round(3)
+        pred["benar"] = (y_test.values == y_pred)
+        if hasattr(pipe, "predict_proba"):
+            proba = pipe.predict_proba(X_test)
+            pred["probabilitas_prediksi"] = proba.max(axis=1).round(4)
+            if len(labels) == 2:  # kurva ROC hanya untuk kasus biner
+                pos = pipe.classes_[1]
+                fpr, tpr, _ = roc_curve(y_test, proba[:, 1], pos_label=pos)
+                result["roc"] = {"fpr": fpr, "tpr": tpr, "auc": roc_auc_score(y_test == pos, proba[:, 1]),
+                                 "positive": pos}
+    else:
+        rmse = float(np.sqrt(mean_squared_error(y_test, y_pred)))
+        result["metrics"] = {
+            "R²": r2_score(y_test, y_pred),
+            "MAE": mean_absolute_error(y_test, y_pred),
+            "RMSE": rmse,
+            "R² data train": r2_score(y_train, pipe.predict(X_train)),
+        }
+        pred[f"{target}_prediksi"] = np.round(y_pred, 4)
+        pred["residual"] = np.round(y_test.values - y_pred, 4)
+
+    result["predictions"] = pred.reset_index(names="indeks_baris")
+    return result
