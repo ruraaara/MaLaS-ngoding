@@ -10,5 +10,5 @@ const TEAM = [
   { nama: "Anggota 3", nim: "NIM 0000000003", peran: "UI/UX & Front-end", foto: "",
     tugas: ["Desain tema & animasi", "Halaman Home", "Visualisasi Plotly"] },
   { nama: "Anggota 4", nim: "NIM 0000000004", peran: "Data & Deployment", foto: "",
-    tugas: ["Upload & validasi data", "Dataset contoh", "Deploy Render & README"] },
+    tugas: ["Upload & validasi data", "Dataset contoh", "Deploy & README"] },
 ];

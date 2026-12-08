@@ -1,8 +1,19 @@
+---
+title: MaLaS ngoding
+emoji: 🐾
+colorFrom: purple
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+short_description: Analisis supervised & clustering tanpa ngoding
+---
+
 # MaLaS ngoding ✦
 
 **MaLaS ngoding** adalah web app untuk mata kuliah **Pembelajaran Mesin Statistik**. Pengguna bisa mengunggah dataset CSV, memilih fitur & algoritma, mengatur parameter, lalu melihat hasil **supervised learning** dan **unsupervised learning (clustering)** secara interaktif tanpa menulis kode.
 
-- 🌐 **Aplikasi online:** `https://<nama-service>.onrender.com` *(isi setelah deploy)*
+- 🌐 **Aplikasi online:** `https://huggingface.co/spaces/<akun-hf>/malas-ngoding` *(isi setelah deploy)*
 - 📦 **Repository:** `https://github.com/<akun>/malas-ngoding` *(isi setelah push)*
 
 ---
@@ -57,7 +68,7 @@
 - **Frontend:** HTML, CSS, JavaScript biasa (tanpa build step)
 - **Animasi:** [GSAP](https://gsap.com/) + ScrollTrigger
 - **Grafik:** [Plotly.js](https://plotly.com/javascript/)
-- **Hosting:** [Render](https://render.com/) (paket gratis)
+- **Hosting:** [Hugging Face Spaces](https://huggingface.co/spaces) (Docker, CPU basic gratis)
 
 GSAP dan Plotly.js disimpan di `static/vendor/` sehingga aplikasi tidak bergantung pada CDN.
 
@@ -87,7 +98,8 @@ malas-ngoding/
 ├── data/                    # dataset contoh
 ├── scripts/make_samples.py  # pembuat dataset contoh
 ├── requirements.txt
-├── render.yaml              # konfigurasi deploy Render
+├── Dockerfile               # deploy ke Hugging Face Spaces
+├── render.yaml              # (alternatif) deploy Render
 └── .python-version
 ```
 
@@ -119,14 +131,25 @@ uvicorn main:app --reload
 ```
 Buka `http://localhost:8000`.
 
-## Deploy ke Render (gratis)
+## Deploy ke Hugging Face Spaces (gratis, tanpa kartu)
 
-1. Push repository ini ke GitHub.
-2. Masuk ke [dashboard.render.com](https://dashboard.render.com) → **New** → **Blueprint**, pilih repository ini. Render membaca `render.yaml` otomatis.
-   *(Alternatif: **New → Web Service**, Build command `pip install -r requirements.txt`, Start command `uvicorn main:app --host 0.0.0.0 --port $PORT`, plan Free.)*
-3. Tunggu build selesai, lalu buka URL `https://<nama-service>.onrender.com`.
+Header YAML di paling atas README ini (`sdk: docker`, `app_port: 7860`) dibaca oleh Hugging Face, dan `Dockerfile` menjalankan aplikasinya.
 
-> Catatan: service gratis Render "tidur" kalau lama tidak dipakai, jadi akses pertama bisa butuh ±1 menit. Buka link-nya sebelum presentasi/penilaian.
+1. Buat akun di [huggingface.co](https://huggingface.co/join), lalu **New → Space**.
+2. Isi nama `malas-ngoding`, pilih **SDK: Docker** → template **Blank**, hardware **CPU basic (free)**, visibility **Public**.
+3. Di tab **Files**, klik **Add file → Upload files**, lalu seret semua isi folder proyek ini (termasuk folder `ml/`, `static/`, `data/`, `Dockerfile`, `README.md`, `requirements.txt`). Klik **Commit**.
+4. Tunggu status berubah dari *Building* menjadi *Running* (±3–5 menit). Aplikasi bisa dibuka di `https://<akun-hf>-malas-ngoding.hf.space`.
+
+> Space gratis akan "tidur" kalau lama tidak dibuka. Buka link-nya beberapa menit sebelum penilaian/presentasi.
+
+**Alternatif:** repo ini juga bisa di-deploy ke Render (`render.yaml`) atau host lain yang mendukung Docker/Python.
+
+### Menjalankan dengan Docker (opsional)
+```bash
+docker build -t malas-ngoding .
+docker run -p 7860:7860 malas-ngoding
+```
+Buka `http://localhost:7860`.
 
 ---
 
@@ -155,6 +178,6 @@ Buka `http://localhost:8000`.
 | Anggota 1 | 0000000001 | Ketua, Supervised Learning | Koordinasi tim, `ml/supervised.py`, metrik evaluasi |
 | Anggota 2 | 0000000002 | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik clustering |
 | Anggota 3 | 0000000003 | UI/UX & Front-end | `static/` (tema, animasi GSAP, grafik Plotly) |
-| Anggota 4 | 0000000004 | Data & Deployment | `ml/data.py`, dataset contoh, `main.py`, deploy Render, README |
+| Anggota 4 | 0000000004 | Data & Deployment | `ml/data.py`, dataset contoh, `main.py`, deploy Hugging Face, README |
 
 *(Ganti tabel ini dan `static/js/team.js` dengan data asli.)*
