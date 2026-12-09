@@ -1,6 +1,4 @@
-// ==========================================================
-// Helper grafik Plotly.js dengan gaya tema yang seragam.
-// ==========================================================
+// grafik Plotly.js
 const COLORS = ["#7B5CFF", "#22B8A6", "#FF8FC7", "#E9B400", "#93A8FF", "#8BC34A", "#FF7A59", "#5B4B8A", "#00A3C4", "#C86BFA"];
 const INK = "#2D2A5A";
 
@@ -17,7 +15,7 @@ function baseLayout(title, extra = {}) {
 }
 const PLOT_CFG = { responsive: true, displaylogo: false, modeBarButtonsToRemove: ["lasso2d", "select2d"] };
 
-// Plotly.js versi baru mewajibkan judul sumbu berbentuk { text: "..." }
+// judul sumbu harus { text }
 function fixTitles(layout) {
   ["xaxis", "yaxis", "yaxis2"].forEach(ax => {
     if (layout[ax] && typeof layout[ax].title === "string") layout[ax].title = { text: layout[ax].title };

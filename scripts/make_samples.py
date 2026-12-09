@@ -1,8 +1,4 @@
-"""Membuat dataset contoh di folder data/.
-
-Jalankan: python scripts/make_samples.py
-Semua data dibuat ulang dengan seed tetap, jadi hasilnya selalu sama.
-"""
+# membuat dataset contoh di folder data/ (seed tetap)
 from pathlib import Path
 
 import numpy as np

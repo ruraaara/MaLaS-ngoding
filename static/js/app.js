@@ -1,19 +1,14 @@
-// ==========================================================
-// MaLaS ngoding · logika halaman (vanilla JavaScript, tanpa build step)
-//
-// Alur: browser menyimpan file CSV di memori (S.file), lalu setiap analisis
-// mengirim file + pengaturan ke API FastAPI dan menampilkan JSON hasilnya.
-// ==========================================================
+// MaLaS ngoding - logika halaman
 
-// ---------- state aplikasi ----------
+// state
 const S = {
   limits: { max_mb: 5, max_rows: 5000, max_cols: 30 },
   file: null, fileName: null, summary: null, showMethods: false,
-  sup: null, supResult: null,   // pengaturan & hasil supervised
-  uns: null, unsResult: null,   // pengaturan & hasil clustering
+  sup: null, supResult: null,
+  uns: null, unsResult: null,
 };
 
-// ---------- helper kecil ----------
+// helper
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -54,11 +49,9 @@ const stats = items => `<div class="stats">${items.map(([label, value, hint]) =>
   `<div class="stat"><small>${esc(label)}</small><b>${value}</b><i>${esc(hint || "")}</i></div>`).join("")}</div>`;
 
 const resHead = (badge, title, desc) =>
-  `<div class="res-head"><span class="badge">${badge}</span><div><h3>${title}</h3>${desc ? `<p>${desc}</p>` : ""}</div></div>`;
+  `<div class="res-head"><span class="badge">${icon(badge, 28)}</span><div><h3>${title}</h3>${desc ? `<p>${desc}</p>` : ""}</div></div>`;
 
-// ==========================================================
-// NAVIGASI: sidebar + router berbasis hash (#home, #upload, ...)
-// ==========================================================
+// navigasi & router (#home, #upload, ...)
 const ROUTES = ["home", "upload", "supervised", "unsupervised", "results"];
 let current = null;
 
@@ -70,7 +63,7 @@ $("#hamburger").addEventListener("click", () => setNav(!document.body.classList.
 $("#overlay").addEventListener("click", () => setNav(false));
 document.addEventListener("keydown", e => { if (e.key === "Escape") setNav(false); });
 
-// Link "#fitur" dsb. hanya menggulir, tidak mengganti halaman
+// link #fitur cuma scroll
 document.addEventListener("click", e => {
   const a = e.target.closest("a[data-scroll]");
   if (!a) return;
@@ -111,48 +104,27 @@ function renderSteppers() {
 
 function updateSideData() {
   $("#side-data").innerHTML = S.summary
-    ? `📄 <b>${esc(S.fileName)}</b><br>${fmt(S.summary.rows)} baris · ${S.summary.cols} kolom`
-    : "Belum ada dataset 💤";
+    ? `<span class="inline-ico">${icon("file", 20)}<b>${esc(S.fileName)}</b></span><br>${fmt(S.summary.rows)} baris · ${S.summary.cols} kolom`
+    : `<span class="inline-ico">${icon("moon", 20)}Belum ada dataset</span>`;
 }
 
 function needData(container) {
   if (S.summary) return true;
-  container.innerHTML = `<div class="card empty"><div class="big-ico">🐾</div><h3>Belum ada dataset nih</h3>
+  container.innerHTML = `<div class="card empty"><div class="big-ico">${icon("paw", 64)}</div><h3>Belum ada dataset nih</h3>
     <p>Upload CSV dulu, baru kita mulai analisisnya.</p><a class="btn primary" href="#upload">Ke halaman Upload →</a></div>`;
   return false;
 }
 
-// ==========================================================
-// HOME: pita berjalan + carousel tim
-// ==========================================================
-const initials = name => name.trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase() || "?";
+// home
 function initHome() {
   const words = ["upload CSV", "klasifikasi", "regresi", "K-Means", "DBSCAN", "GMM", "hierarchical", "download hasil", "tanpa ngoding"];
   const items = words.map(w => `<span>✦ ${w}</span>`).join("");
-  $("#marquee").innerHTML = items + items; // digandakan agar loop mulus
+  $("#marquee").innerHTML = items + items;
 
-  $("#carousel").innerHTML = TEAM.map(m => `
-    <article class="member">
-      <div class="photo">${m.foto ? `<img src="${esc(m.foto)}" alt="Foto ${esc(m.nama)}">` : `<span class="initial">${esc(initials(m.nama))}</span>`}</div>
-      <h3>${esc(m.nama)}</h3><div class="nim">${esc(m.nim)}</div>
-      <span class="role">${esc(m.peran)}</span>
-      <ul>${m.tugas.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-    </article>`).join("");
-
-  const car = $("#carousel");
-  const step = () => car.querySelector(".member").offsetWidth + 20;
-  $("#car-prev").onclick = () => car.scrollBy({ left: -step(), behavior: "smooth" });
-  $("#car-next").onclick = () => car.scrollBy({ left: step(), behavior: "smooth" });
-  // geser dengan drag mouse (di HP sudah otomatis bisa swipe)
-  let down = false, startX = 0, startScroll = 0;
-  car.addEventListener("mousedown", e => { down = true; startX = e.pageX; startScroll = car.scrollLeft; car.classList.add("dragging"); });
-  window.addEventListener("mouseup", () => { down = false; car.classList.remove("dragging"); });
-  car.addEventListener("mousemove", e => { if (down) car.scrollLeft = startScroll - (e.pageX - startX); });
+  Deck.init();
 }
 
-// ==========================================================
-// UPLOAD DATA
-// ==========================================================
+// upload data
 function initUpload() {
   const L = S.limits;
   $("#limit-chips").innerHTML = `<span class="chip">Format <b>CSV</b></span><span class="chip">Maks <b>${L.max_mb} MB</b></span>
@@ -177,21 +149,21 @@ function initUpload() {
 
 async function handleFile(file) {
   const msg = $("#upload-msg");
-  // cek cepat di browser sebelum dikirim (server tetap memvalidasi ulang)
-  if (!file.name.toLowerCase().endsWith(".csv")) { msg.innerHTML = `<div class="alert">Format harus .csv ya 🙏</div>`; return; }
+  // cek cepat sebelum upload
+  if (!file.name.toLowerCase().endsWith(".csv")) { msg.innerHTML = `<div class="alert">${icon("warn")}Format harus .csv ya.</div>`; return; }
   if (file.size > S.limits.max_mb * 1024 * 1024) {
-    msg.innerHTML = `<div class="alert">File ${(file.size / 1048576).toFixed(2)} MB, maksimal ${S.limits.max_mb} MB.</div>`; return;
+    msg.innerHTML = `<div class="alert">${icon("warn")}File ${(file.size / 1048576).toFixed(2)} MB, maksimal ${S.limits.max_mb} MB.</div>`; return;
   }
-  msg.innerHTML = `<div class="alert info">Membaca ${esc(file.name)}… ${loadingDots}</div>`;
+  msg.innerHTML = `<div class="alert info">${icon("file")}Membaca ${esc(file.name)}… ${loadingDots}</div>`;
   try {
     const summary = await api("/api/summary", file);
     Object.assign(S, { file, fileName: file.name, summary, showMethods: false, sup: null, supResult: null, uns: null, unsResult: null });
-    msg.innerHTML = `<div class="alert ok">Yay! <b>${esc(file.name)}</b> berhasil dibaca dan lolos validasi ✦</div>`;
+    msg.innerHTML = `<div class="alert ok">${icon("check")}<span>Yay! <b>${esc(file.name)}</b> berhasil dibaca dan lolos validasi.</span></div>`;
     updateSideData();
     renderUpload();
     Anim.pop("#summary .stat, #summary .card");
   } catch (err) {
-    msg.innerHTML = `<div class="alert">Upload gagal: ${esc(err.message)}</div>`;
+    msg.innerHTML = `<div class="alert">${icon("warn")}Upload gagal: ${esc(err.message)}</div>`;
   }
 }
 
@@ -208,22 +180,22 @@ function renderUpload() {
       ["Baris ber-missing", fmt(s.missing_rows), `${(s.missing_rows / s.rows * 100).toFixed(1)}% dari data`],
       ["Duplikat", fmt(s.duplicates), "baris identik"],
     ])}
-    <div class="card"><h3 class="fredoka">👀 Preview 5 baris pertama</h3><br>${table(s.preview, s.columns)}
-      <details><summary>📋 Info tiap kolom (tipe, nilai unik, missing)</summary>${table(s.column_info)}</details>
-      ${s.describe.length ? `<details><summary>📈 Statistik deskriptif kolom numerik</summary>${table(s.describe)}</details>` : ""}
+    <div class="card"><h3 class="fredoka inline-ico">${icon("eye", 28)}Preview 5 baris pertama</h3><br>${table(s.preview, s.columns)}
+      <details><summary>${icon("list")}Info tiap kolom (tipe, nilai unik, missing)</summary>${table(s.column_info)}</details>
+      ${s.describe.length ? `<details><summary>${icon("table")}Statistik deskriptif kolom numerik</summary>${table(s.describe)}</details>` : ""}
     </div>
     <div class="next-row"><button class="btn purple big" id="btn-next">Pilih Metode / Lanjut →</button></div>
     <div id="methods" class="${S.showMethods ? "" : "hidden"}">
       <div class="stepper" data-step="2"></div>
       <div class="method-grid">
         <a class="method sup" href="#supervised">
-          <div class="m-ico">🎯</div><h3>Supervised Learning</h3>
+          <div class="m-ico">${icon("target", 48)}</div><h3>Supervised Learning</h3>
           <p>Punya kolom target (label)? Latih model untuk memprediksinya, lalu ukur seberapa akurat.</p>
           <div class="tags"><span>Klasifikasi</span><span>Regresi</span><span>Logistic/Linear</span><span>KNN</span><span>Decision Tree</span><span>Random Forest</span></div>
           <span class="go">Pilih ini →</span>
         </a>
         <a class="method uns" href="#unsupervised">
-          <div class="m-ico">🫧</div><h3>Unsupervised Learning</h3>
+          <div class="m-ico">${icon("bubbles", 48)}</div><h3>Unsupervised Learning</h3>
           <p>Tanpa label? Biarkan algoritma menemukan kelompok-kelompok alami di datamu.</p>
           <div class="tags"><span>K-Means</span><span>Hierarchical</span><span>DBSCAN</span><span>GMM</span></div>
           <span class="go">Pilih ini →</span>
@@ -240,9 +212,7 @@ function renderUpload() {
   };
 }
 
-// ==========================================================
-// FORM PARAMETER (dipakai supervised & unsupervised)
-// ==========================================================
+// form parameter
 function paramInput(def, value, scope) {
   const id = `${scope}-${def.key}`;
   const hint = def.hint ? `<span class="hint">${def.hint}</span>` : "";
@@ -266,9 +236,7 @@ function readParam(el, def) {
 
 const defaults = defs => Object.fromEntries(defs.map(d => [d.key, d.value]));
 
-// ==========================================================
-// SUPERVISED LEARNING
-// ==========================================================
+// supervised learning
 const SUP_ALGOS = {
   Klasifikasi: [["Logistic Regression", "Model linear + fungsi logistik"], ["K-Nearest Neighbors", "Voting k tetangga terdekat"],
                 ["Decision Tree", "Aturan if-else bertingkat"], ["Random Forest", "Gabungan banyak pohon (ensemble)"]],
@@ -407,7 +375,6 @@ function bindSup() {
   $("#sup-run").onclick = runSup;
 }
 
-// Gambar ulang form (mis. ganti target/algoritma) lalu hitung ulang hasilnya
 function rerenderSup() {
   const y = window.scrollY;
   renderSup();
@@ -420,19 +387,19 @@ function scheduleSup() { clearTimeout(supTimer); supTimer = setTimeout(runSup, 5
 
 async function runSup() {
   const c = S.sup, status = $("#sup-status");
-  if (!c.features.length) { status.innerHTML = "⚠️ Pilih minimal satu fitur dulu."; return; }
+  if (!c.features.length) { status.innerHTML = `<span class="inline-ico">${icon("warn", 20)}Pilih minimal satu fitur dulu.</span>`; return; }
   const req = ++supReq;
   status.innerHTML = `Melatih model ${loadingDots}`;
   try {
     const res = await api("/api/supervised", S.file, c);
-    if (req !== supReq) return; // abaikan hasil lama kalau pengaturan sudah berubah lagi
+    if (req !== supReq) return; // abaikan hasil lama
     S.supResult = res;
-    status.innerHTML = "✓ Hasil diperbarui";
+    status.innerHTML = `<span class="inline-ico">${icon("check", 20)}Hasil diperbarui</span>`;
     showSupResult(true);
   } catch (err) {
     if (req !== supReq) return;
     status.innerHTML = "";
-    $("#sup-results").innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+    $("#sup-results").innerHTML = `<div class="alert">${icon("warn")}${esc(err.message)}</div>`;
   }
 }
 
@@ -441,7 +408,7 @@ function showSupResult(animate) {
   if (animate) Anim.pop("#sup-results .stat, #sup-results .chart", { y: 24 });
 }
 
-// Dipakai juga di halaman Hasil (prefix beda agar id grafik unik)
+// dipakai juga di halaman hasil
 function renderSupResult(box, r, px) {
   const isClf = r.task === "Klasifikasi";
   const M = r.metrics;
@@ -466,18 +433,18 @@ function renderSupResult(box, r, px) {
   const ids = charts.filter(Boolean);
 
   box.innerHTML = `
-    ${resHead("✦ Hasil", `${esc(r.algo)} · ${r.task}`, `Target: <b>${esc(r.target)}</b> · ${r.features.length} fitur · metrik dihitung pada data test`)}
+    ${resHead("sparkle", `${esc(r.algo)} · ${r.task}`, `Target: <b>${esc(r.target)}</b> · ${r.features.length} fitur · metrik dihitung pada data test`)}
     ${stats(metricCards)}
-    ${warnings.map(w => `<div class="alert info">💡 ${esc(w)}</div>`).join("")}
-    ${resHead("📊", "Visualisasi")}
+    ${warnings.map(w => `<div class="alert info">${icon("bulb")}${esc(w)}</div>`).join("")}
+    ${resHead("chart", "Visualisasi")}
     <div class="grid-2">${ids.map((id, i) => `<div class="chart" id="${id}" ${ids.length % 2 && i === ids.length - 1 ? 'style="grid-column:1/-1"' : ""}></div>`).join("")}</div>
     ${!r.importance ? `<p class="hint">KNN tidak punya koefisien / feature importance bawaan, jadi grafik pentingnya fitur tidak ditampilkan.</p>` : ""}
-    ${isClf ? `${resHead("🧾", "Laporan per kelas", "precision, recall, f1-score, dan support (jumlah data) tiap kelas")}${table(r.report)}` : ""}
-    ${resHead("🔮", "Hasil prediksi (data test)", `Menampilkan ${Math.min(100, r.n_test)} dari ${r.n_test} baris. File CSV berisi semuanya.`)}
+    ${isClf ? `${resHead("list", "Laporan per kelas", "precision, recall, f1-score, dan support (jumlah data) tiap kelas")}${table(r.report)}` : ""}
+    ${resHead("orb", "Hasil prediksi (data test)", `Menampilkan ${Math.min(100, r.n_test)} dari ${r.n_test} baris. File CSV berisi semuanya.`)}
     ${table(r.predictions_preview)}
-    <div class="download-bar"><div><h3>Unduh hasil prediksi 💾</h3><span>CSV berisi fitur, nilai aktual, dan prediksi untuk seluruh data test.</span></div>
+    <div class="download-bar"><div><h3 class="inline-ico">${icon("save", 30)}Unduh hasil prediksi</h3><span>CSV berisi fitur, nilai aktual, dan prediksi untuk seluruh data test.</span></div>
       <button class="btn purple" id="${px}-dl">Download CSV ↓</button></div>
-    <br><div class="note"><b>📝 Catatan metodologi</b><ul>
+    <br><div class="note"><b class="inline-ico">${icon("note")}Catatan metodologi</b><ul>
       <li>Data dibagi menjadi train & test${isClf ? " secara <i>stratified</i> (proporsi kelas dijaga)" : ""} dengan seed tetap.</li>
       <li>Preprocessing dalam <i>pipeline</i>: missing numerik diisi median lalu distandardisasi, kategorik diisi modus lalu one-hot. Semua di-<i>fit</i> hanya di data train agar tidak terjadi data leakage.</li>
       <li>Model dilatih di data train, semua metrik di atas dihitung di data test yang belum pernah dilihat model.</li></ul></div>`;
@@ -493,9 +460,7 @@ function renderSupResult(box, r, px) {
   $(`#${px}-dl`).onclick = () => downloadCSV(r.predictions_csv, `prediksi_${r.algo.replace(/\W+/g, "_").toLowerCase()}.csv`);
 }
 
-// ==========================================================
-// UNSUPERVISED LEARNING (CLUSTERING)
-// ==========================================================
+// unsupervised learning
 const UNS_ALGOS = [
   ["K-Means", "Dasar", "Partisi berbasis centroid, cluster cenderung bulat"],
   ["Hierarchical (Agglomerative)", "Advanced", "Gabungkan data bertahap jadi pohon (dendrogram)"],
@@ -522,7 +487,7 @@ function initUnsCfg() {
 function renderUns() {
   const body = $("#uns-body");
   if (!needData(body)) return;
-  if (!S.summary.numeric_cols.length) { body.innerHTML = `<div class="alert">Dataset ini tidak punya kolom numerik, jadi tidak bisa di-clustering.</div>`; return; }
+  if (!S.summary.numeric_cols.length) { body.innerHTML = `<div class="alert">${icon("warn")}Dataset ini tidak punya kolom numerik, jadi tidak bisa di-clustering.</div>`; return; }
   if (!S.uns) initUnsCfg();
   const c = S.uns;
   body.innerHTML = `
@@ -541,7 +506,7 @@ function renderUns() {
         <h3><span class="n">2</span>Algoritma & parameter</h3>
         <div class="algos" id="uns-algos">${UNS_ALGOS.map(([a, lvl, d]) => `<button class="algo ${a === c.algo ? "on" : ""}" data-algo="${a}"><b>${a}</b><small>${lvl} · ${d}</small></button>`).join("")}</div>
         <br><div class="row" id="uns-params">${UNS_PARAMS[c.algo].map(d => paramInput(d, c.params[d.key], "uns")).join("")}</div>
-        <br><button class="btn small" id="uns-helper-btn">${c.algo === "DBSCAN" ? "🔍 Bantu pilih eps (k-distance)" : "🔍 Bantu pilih k (silhouette" + (c.algo === "K-Means" ? " & elbow)" : c.algo === "Gaussian Mixture Model" ? " & BIC)" : ")")}</button>
+        <br><button class="btn small" id="uns-helper-btn">${icon("search", 20)} ${c.algo === "DBSCAN" ? "Bantu pilih eps (k-distance)" : "Bantu pilih k (silhouette" + (c.algo === "K-Means" ? " & elbow)" : c.algo === "Gaussian Mixture Model" ? " & BIC)" : ")")}</button>
         <div id="uns-helper"></div>
       </div>
       <div class="run-row"><span class="status" id="uns-status"></span><button class="btn primary" id="uns-run">Jalankan ulang ✦</button></div>
@@ -572,7 +537,7 @@ function bindUns() {
     const oldK = c.params.k;
     c.algo = b.dataset.algo;
     c.params = defaults(UNS_PARAMS[c.algo]);
-    if (oldK && "k" in c.params) c.params.k = oldK; // pertahankan k agar mudah membandingkan algoritma
+    if (oldK && "k" in c.params) c.params.k = oldK;
     rerenderUns();
   };
   const defs = UNS_PARAMS[c.algo];
@@ -610,7 +575,7 @@ async function runHelper() {
       Charts.kScan("uns-helper-chart", rows, c.algo);
     }
     Anim.pop("#uns-helper .chart");
-  } catch (err) { box.innerHTML = `<div class="alert">${esc(err.message)}</div>`; }
+  } catch (err) { box.innerHTML = `<div class="alert">${icon("warn")}${esc(err.message)}</div>`; }
 }
 
 let unsTimer = null, unsReq = 0;
@@ -618,19 +583,19 @@ function scheduleUns() { clearTimeout(unsTimer); unsTimer = setTimeout(runUns, 5
 
 async function runUns() {
   const c = S.uns, status = $("#uns-status");
-  if (!c.features.length) { status.innerHTML = "⚠️ Pilih minimal satu fitur dulu."; return; }
+  if (!c.features.length) { status.innerHTML = `<span class="inline-ico">${icon("warn", 20)}Pilih minimal satu fitur dulu.</span>`; return; }
   const req = ++unsReq;
   status.innerHTML = `Mengelompokkan data ${loadingDots}`;
   try {
     const res = await api("/api/unsupervised", S.file, c);
     if (req !== unsReq) return;
     S.unsResult = res;
-    status.innerHTML = "✓ Hasil diperbarui";
+    status.innerHTML = `<span class="inline-ico">${icon("check", 20)}Hasil diperbarui</span>`;
     showUnsResult(true);
   } catch (err) {
     if (req !== unsReq) return;
     status.innerHTML = "";
-    $("#uns-results").innerHTML = `<div class="alert">${esc(err.message)}</div>`;
+    $("#uns-results").innerHTML = `<div class="alert">${icon("warn")}${esc(err.message)}</div>`;
   }
 }
 
@@ -650,12 +615,12 @@ function renderUnsResult(box, r, px) {
   if (r.algo === "DBSCAN") cards.push(["Noise", fmt(m.n_noise), "titik yang tidak masuk cluster mana pun"]);
   if (r.bic !== null) cards.push(["BIC / AIC", `${fmt(r.bic, 0)}`, `AIC ${fmt(r.aic, 0)} · makin rendah makin baik`]);
   const warn = m.silhouette === null
-    ? `<div class="alert info">💡 Metrik butuh minimal 2 cluster (tanpa noise). ${r.algo === "DBSCAN" ? "Coba ubah eps atau min_samples." : ""}</div>` : "";
+    ? `<div class="alert info">${icon("bulb")}Metrik butuh minimal 2 cluster (tanpa noise). ${r.algo === "DBSCAN" ? "Coba ubah eps atau min_samples." : ""}</div>` : "";
 
   box.innerHTML = `
-    ${resHead("✦ Hasil", esc(r.algo), `${r.features.length} fitur: ${r.features.map(esc).join(", ")}`)}
+    ${resHead("sparkle", esc(r.algo), `${r.features.length} fitur: ${r.features.map(esc).join(", ")}`)}
     ${stats(cards)}${warn}
-    ${resHead("📊", "Visualisasi clustering")}
+    ${resHead("chart", "Visualisasi clustering")}
     <div class="grid-2">
       <div class="chart" id="${px}-pca"></div>
       <div class="chart" id="${px}-size"></div>
@@ -663,11 +628,11 @@ function renderUnsResult(box, r, px) {
       ${r.dendrogram ? `<div class="chart" id="${px}-dendro" style="grid-column:1/-1"></div>` : ""}
     </div>
     <p class="hint">Profil cluster: angka = rata-rata asli tiap fitur, warna = z-score (merah muda di atas rata-rata keseluruhan, hijau di bawah).</p>
-    ${resHead("🏷️", "Keanggotaan cluster", `Menampilkan 100 baris pertama. File CSV berisi seluruh data + kolom cluster${r.algo === "Gaussian Mixture Model" ? " + probabilitas keanggotaan" : ""}.`)}
+    ${resHead("tag", "Keanggotaan cluster", `Menampilkan 100 baris pertama. File CSV berisi seluruh data + kolom cluster${r.algo === "Gaussian Mixture Model" ? " + probabilitas keanggotaan" : ""}.`)}
     ${table(r.assignments_preview)}
-    <div class="download-bar"><div><h3>Unduh hasil clustering 💾</h3><span>CSV berisi dataset asli ditambah label cluster tiap baris.</span></div>
+    <div class="download-bar"><div><h3 class="inline-ico">${icon("save", 30)}Unduh hasil clustering</h3><span>CSV berisi dataset asli ditambah label cluster tiap baris.</span></div>
       <button class="btn purple" id="${px}-dl">Download CSV ↓</button></div>
-    <br><div class="note"><b>📝 Cara membaca metrik</b><ul>
+    <br><div class="note"><b class="inline-ico">${icon("note")}Cara membaca metrik</b><ul>
       <li><b>Silhouette</b>: seberapa dekat tiap titik dengan cluster-nya dibanding cluster tetangga.</li>
       <li><b>Davies-Bouldin</b>: rasio sebaran dalam cluster terhadap jarak antar-cluster.</li>
       <li><b>Calinski-Harabasz</b>: rasio varians antar-cluster terhadap varians dalam cluster.</li>
@@ -682,30 +647,27 @@ function renderUnsResult(box, r, px) {
   $(`#${px}-dl`).onclick = () => downloadCSV(r.assignments_csv, `cluster_${r.algo.split(" ")[0].toLowerCase()}.csv`);
 }
 
-// ==========================================================
-// HASIL (rangkuman analisis terakhir)
-// ==========================================================
+// halaman hasil
 function renderResults() {
   const body = $("#results-body");
   if (!needData(body)) return;
   if (!S.supResult && !S.unsResult) {
-    body.innerHTML = `<div class="card empty"><div class="big-ico">🫥</div><h3>Belum ada analisis yang dijalankan</h3>
+    body.innerHTML = `<div class="card empty"><div class="big-ico">${icon("ghost", 64)}</div><h3>Belum ada analisis yang dijalankan</h3>
       <p>Jalankan supervised atau unsupervised learning dulu, hasilnya akan terkumpul di sini.</p>
-      <a class="btn" href="#supervised">🎯 Supervised</a> <a class="btn" href="#unsupervised">🫧 Unsupervised</a></div>`;
+      <a class="btn" href="#supervised">${icon("target")} Supervised</a> <a class="btn" href="#unsupervised">${icon("bubbles")} Unsupervised</a></div>`;
     return;
   }
   body.innerHTML = `<div id="r-sup"></div><div id="r-uns"></div>`;
   if (S.supResult) renderSupResult($("#r-sup"), S.supResult, "rs");
-  else $("#r-sup").innerHTML = `<div class="alert info">Belum ada hasil supervised. <a href="#supervised">Jalankan sekarang →</a></div>`;
+  else $("#r-sup").innerHTML = `<div class="alert info">${icon("bulb")}Belum ada hasil supervised. <a href="#supervised">Jalankan sekarang →</a></div>`;
   if (S.unsResult) { $("#r-uns").innerHTML = "<br><br>"; const d = document.createElement("div"); $("#r-uns").appendChild(d); renderUnsResult(d, S.unsResult, "ru"); }
-  else $("#r-uns").innerHTML = `<br><div class="alert info">Belum ada hasil clustering. <a href="#unsupervised">Jalankan sekarang →</a></div>`;
+  else $("#r-uns").innerHTML = `<br><div class="alert info">${icon("bulb")}Belum ada hasil clustering. <a href="#unsupervised">Jalankan sekarang →</a></div>`;
 }
 
-// ==========================================================
-// MULAI
-// ==========================================================
+// mulai
 async function boot() {
   try { S.limits = await (await fetch("/api/limits")).json(); } catch { /* pakai nilai default */ }
+  hydrateIcons();
   renderSteppers();
   updateSideData();
   initHome();

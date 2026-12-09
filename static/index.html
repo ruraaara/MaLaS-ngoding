@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>MaLaS ngoding · Analisis ML tanpa ngoding</title>
   <meta name="description" content="Web app Pembelajaran Mesin Statistik: upload CSV, supervised learning & clustering tanpa menulis kode.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐾</text></svg>">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
 
-<!-- ============ NAVIGASI ============ -->
+<!-- navigasi -->
 <button class="hamburger" id="hamburger" aria-label="Buka menu" aria-controls="sidebar" aria-expanded="false"><span></span></button>
 <a class="brand-pill" href="#home">MaLaS <b>ngoding</b> ✦</a>
 <div class="overlay" id="overlay"></div>
 <nav class="sidebar" id="sidebar" aria-label="Navigasi utama">
-  <a href="#home" data-nav="home"><span class="emo">🏠</span> Beranda</a>
-  <a href="#upload" data-nav="upload"><span class="emo">📂</span> Upload Data</a>
-  <a href="#supervised" data-nav="supervised"><span class="emo">🎯</span> Supervised Learning</a>
-  <a href="#unsupervised" data-nav="unsupervised"><span class="emo">🫧</span> Unsupervised Learning</a>
-  <a href="#results" data-nav="results"><span class="emo">📊</span> Hasil & Download</a>
-  <div class="side-data" id="side-data">Belum ada dataset 💤</div>
+  <a href="#home" data-nav="home"><span class="emo"><i data-icon="home"></i></span> Beranda</a>
+  <a href="#upload" data-nav="upload"><span class="emo"><i data-icon="folder"></i></span> Upload Data</a>
+  <a href="#supervised" data-nav="supervised"><span class="emo"><i data-icon="target"></i></span> Supervised Learning</a>
+  <a href="#unsupervised" data-nav="unsupervised"><span class="emo"><i data-icon="bubbles"></i></span> Unsupervised Learning</a>
+  <a href="#results" data-nav="results"><span class="emo"><i data-icon="chart"></i></span> Hasil & Download</a>
+  <div class="side-data" id="side-data"></div>
 </nav>
 <div class="curtain" id="curtain"><span>✦</span></div>
 
 <main>
-<!-- ============ HOME ============ -->
+<!-- home -->
 <section class="view" data-view="home">
   <header class="hero">
     <div class="wrap hero-grid">
@@ -33,7 +33,7 @@
         <span class="tag hero-pop">✦ Pembelajaran Mesin Statistik ✦</span>
         <h1 id="hero-title"><span class="l1">MaLaS</span><span class="l2">ngoding</span></h1>
         <p class="sub hero-pop">Malas ngoding? Analisis data tetap jalan~</p>
-        <p class="desc hero-pop">Upload CSV, pilih fitur & algoritma, geser-geser parameternya, lalu lihat hasil supervised learning dan clustering langsung jadi grafik. Nol baris kode, janji 🤙</p>
+        <p class="desc hero-pop">Upload CSV, pilih fitur & algoritma, geser-geser parameternya, lalu lihat hasil supervised learning dan clustering langsung jadi grafik. Nol baris kode, janji!</p>
         <div class="actions hero-pop">
           <a class="btn primary big" href="#upload">Mulai Analisis ✦</a>
           <a class="btn" href="#fitur" data-scroll>Lihat fitur</a>
@@ -43,31 +43,23 @@
       <div class="hero-visual" id="hero-visual">
         <div class="ring"></div>
         <div class="blob"></div>
-        <!-- maskot kucing chibi (SVG buatan sendiri) -->
-        <div class="mascot" id="mascot">
+        <!-- maskot -->
+        <div class="mascot" id="mascot"><div class="mascot-float" id="mascot-float">
           <svg viewBox="0 0 400 400" aria-label="Maskot kucing MaLaS">
             <g stroke="#2D2A5A" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
               <ellipse cx="200" cy="378" rx="120" ry="12" fill="#2D2A5A" opacity=".15" stroke="none"/>
-              <!-- badan -->
               <path d="M95 370 C90 300 130 265 200 265 C270 265 310 300 305 370 Z" fill="#FFFFFF"/>
-              <!-- telinga -->
               <g id="ear-l"><path d="M88 150 L96 42 L180 102 Z" fill="#7B5CFF"/><path d="M106 128 L110 72 L156 104 Z" fill="#FF8FC7" stroke-width="4"/></g>
               <g id="ear-r"><path d="M312 150 L304 42 L220 102 Z" fill="#7B5CFF"/><path d="M294 128 L290 72 L244 104 Z" fill="#FF8FC7" stroke-width="4"/></g>
-              <!-- kepala -->
               <ellipse cx="200" cy="185" rx="138" ry="112" fill="#CDBDFF"/>
-              <!-- poni -->
               <path d="M78 150 C100 90 150 72 200 74 C250 72 300 90 322 150 C300 130 280 128 262 140 C250 118 232 112 214 126 C200 108 180 106 168 124 C150 112 128 118 120 138 C104 128 90 134 78 150 Z" fill="#7B5CFF"/>
-              <!-- mata -->
               <g class="eye"><ellipse cx="150" cy="195" rx="26" ry="32" fill="#2D2A5A"/><ellipse cx="150" cy="205" rx="17" ry="18" fill="#22B8A6" stroke="none"/><circle cx="140" cy="182" r="9" fill="#fff" stroke="none"/><circle cx="160" cy="212" r="4" fill="#fff" stroke="none"/></g>
               <g class="eye"><ellipse cx="250" cy="195" rx="26" ry="32" fill="#2D2A5A"/><ellipse cx="250" cy="205" rx="17" ry="18" fill="#22B8A6" stroke="none"/><circle cx="240" cy="182" r="9" fill="#fff" stroke="none"/><circle cx="260" cy="212" r="4" fill="#fff" stroke="none"/></g>
-              <!-- pipi & mulut -->
               <ellipse cx="108" cy="232" rx="20" ry="10" fill="#FF8FC7" stroke="none" opacity=".85"/>
               <ellipse cx="292" cy="232" rx="20" ry="10" fill="#FF8FC7" stroke="none" opacity=".85"/>
               <path d="M186 238 Q193 248 200 238 Q207 248 214 238" fill="none" stroke-width="5"/>
               <path d="M204 243 L207 252 L210 244" fill="#fff" stroke-width="3"/>
-              <!-- jepit rambut bintang -->
               <path d="M268 92 l7 14 15 2 -11 10 3 15 -14 -7 -14 7 3 -15 -11 -10 15 -2 Z" fill="#C6F432" stroke-width="4"/>
-              <!-- laptop -->
               <g id="laptop">
                 <rect x="118" y="286" width="164" height="96" rx="14" fill="#2D2A5A"/>
                 <rect x="132" y="298" width="136" height="70" rx="8" fill="#F4F0FF" stroke-width="3"/>
@@ -79,11 +71,11 @@
               </g>
             </g>
           </svg>
-        </div>
-        <span class="sticker s1">upload.csv ✓</span>
-        <span class="sticker s2">akurasi 0.97!!</span>
-        <span class="sticker s3">k = 3 ♡</span>
-        <span class="sticker s4">silhouette 0.61 ✦</span>
+        </div></div>
+        <div class="kpi k1"><i data-icon="file" data-size="22"></i><span><small>dataset</small>upload.csv</span></div>
+        <div class="kpi k2"><i data-icon="target" data-size="22"></i><span><small>akurasi</small>0,97</span></div>
+        <div class="kpi k3"><i data-icon="bubbles" data-size="22"></i><span><small>cluster</small>k = 3</span></div>
+        <div class="kpi k4"><i data-icon="chart" data-size="22"></i><span><small>silhouette</small>0,61</span></div>
         <svg class="sparkle" style="top:2%;right:22%" viewBox="-22 -22 44 44"><path d="M0-20C3-3 3-3 20 0 3 3 3 3 0 20-3 3-3 3-20 0-3-3-3-3 0-20Z" fill="#C6F432" stroke="#2D2A5A" stroke-width="3"/></svg>
         <svg class="sparkle" style="bottom:28%;right:-3%;width:28px" viewBox="-22 -22 44 44"><path d="M0-20C3-3 3-3 20 0 3 3 3 3 0 20-3 3-3 3-20 0-3-3-3-3 0-20Z" fill="#FF8FC7" stroke="#2D2A5A" stroke-width="3"/></svg>
         <svg class="sparkle" style="top:46%;left:-4%;width:26px" viewBox="-22 -22 44 44"><path d="M0-20C3-3 3-3 20 0 3 3 3 3 0 20-3 3-3 3-20 0-3-3-3-3 0-20Z" fill="#7EE8D3" stroke="#2D2A5A" stroke-width="3"/></svg>
@@ -101,10 +93,10 @@
       <p>Dari CSV mentah sampai hasil prediksi & cluster yang bisa diunduh, semuanya lewat klik dan geser.</p>
     </div>
     <div class="feat-grid">
-      <article class="feat"><span class="num">01</span><div class="ico">📂</div><h3>Upload & validasi otomatis</h3><p>Drag & drop CSV, langsung dicek ukuran, jumlah baris & kolom, plus ringkasan missing value.</p></article>
-      <article class="feat"><span class="num">02</span><div class="ico">🎯</div><h3>Supervised Learning</h3><p>Klasifikasi atau regresi dengan 4 algoritma, atur parameter & proporsi train/test sesukamu.</p></article>
-      <article class="feat"><span class="num">03</span><div class="ico">🫧</div><h3>Unsupervised Clustering</h3><p>K-Means, Hierarchical, DBSCAN, dan GMM, lengkap dengan silhouette & visualisasi PCA.</p></article>
-      <article class="feat"><span class="num">04</span><div class="ico">💾</div><h3>Export hasil</h3><p>Unduh hasil prediksi atau keanggotaan cluster dalam format CSV, siap dilampirkan ke laporan.</p></article>
+      <article class="feat"><span class="num">01</span><div class="ico"><i data-icon="folder" data-size="34"></i></div><h3>Upload & validasi otomatis</h3><p>Drag & drop CSV, langsung dicek ukuran, jumlah baris & kolom, plus ringkasan missing value.</p></article>
+      <article class="feat"><span class="num">02</span><div class="ico"><i data-icon="target" data-size="34"></i></div><h3>Supervised Learning</h3><p>Klasifikasi atau regresi dengan 4 algoritma, atur parameter & proporsi train/test sesukamu.</p></article>
+      <article class="feat"><span class="num">03</span><div class="ico"><i data-icon="bubbles" data-size="34"></i></div><h3>Unsupervised Clustering</h3><p>K-Means, Hierarchical, DBSCAN, dan GMM, lengkap dengan silhouette & visualisasi PCA.</p></article>
+      <article class="feat"><span class="num">04</span><div class="ico"><i data-icon="save" data-size="34"></i></div><h3>Export hasil</h3><p>Unduh hasil prediksi atau keanggotaan cluster dalam format CSV, siap dilampirkan ke laporan.</p></article>
     </div>
     <div class="flow">
       <div class="reveal"><b>1</b><span>Upload CSV kamu (maks 5 MB, 5.000 baris, 30 kolom)</span></div>
@@ -114,18 +106,18 @@
   </section>
 
   <section class="section wrap" id="tim">
-    <div class="team-top">
-      <div class="section-head reveal" style="margin-bottom:0">
-        <span class="tag">✦ Tim kami</span>
-        <h2>Para <mark>pejuang deadline</mark> di balik layar</h2>
-        <p>Geser kartunya ke kanan-kiri ya →</p>
-      </div>
-      <div class="car-btns">
-        <button class="btn small" id="car-prev" aria-label="Sebelumnya">←</button>
-        <button class="btn small" id="car-next" aria-label="Berikutnya">→</button>
-      </div>
+    <div class="section-head reveal center">
+      <span class="tag">✦ Tim kami</span>
+      <h2>Kenalan sama <mark>para arcana</mark> kami</h2>
+      <p>Geser kartu paling depan ke kiri atau kanan untuk ganti anggota.</p>
     </div>
-    <div class="carousel" id="carousel"></div>
+    <div class="deck-area">
+      <button class="btn small deck-btn" id="deck-prev" aria-label="Kartu sebelumnya">←</button>
+      <div class="deck" id="deck" tabindex="0" aria-label="Kartu anggota tim"></div>
+      <button class="btn small deck-btn" id="deck-next" aria-label="Kartu berikutnya">→</button>
+    </div>
+    <div class="deck-dots" id="deck-dots"></div>
+    <div class="member-info card" id="member-info" aria-live="polite"></div>
   </section>
 
   <section class="wrap">
@@ -140,16 +132,16 @@
   </section>
 </section>
 
-<!-- ============ UPLOAD ============ -->
+<!-- upload -->
 <section class="view" data-view="upload">
   <div class="page wrap">
     <div class="stepper" data-step="1"></div>
-    <h1 class="page-title">Upload Data 📂</h1>
+    <h1 class="page-title">Upload Data <i data-icon="folder" data-size="52"></i></h1>
     <p class="page-desc">Masukkan dataset CSV kamu. Setelah file masuk, statistik ringkas dan 5 baris pertama langsung muncul.</p>
     <div class="chips" id="limit-chips"></div>
     <label class="dropzone" id="dropzone">
       <input type="file" id="file-input" accept=".csv,text/csv">
-      <span class="big-ico">☁️</span>
+      <span class="big-ico"><i data-icon="cloud" data-size="64"></i></span>
       <h3>Seret & lepas file CSV di sini</h3>
       <p>atau <u>klik untuk pilih file</u> · pemisah koma atau titik koma</p>
     </label>
@@ -159,46 +151,46 @@
   </div>
 </section>
 
-<!-- ============ SUPERVISED ============ -->
+<!-- supervised -->
 <section class="view" data-view="supervised">
   <div class="page wrap">
     <div class="stepper" data-step="3"></div>
-    <h1 class="page-title">Supervised Learning 🎯</h1>
+    <h1 class="page-title">Supervised Learning <i data-icon="target" data-size="52"></i></h1>
     <p class="page-desc">Pilih target & fitur, algoritma, dan parameternya. Hasil langsung dihitung ulang setiap kali pengaturan berubah.</p>
     <div id="sup-body"></div>
   </div>
 </section>
 
-<!-- ============ UNSUPERVISED ============ -->
+<!-- unsupervised -->
 <section class="view" data-view="unsupervised">
   <div class="page wrap">
     <div class="stepper" data-step="3"></div>
-    <h1 class="page-title">Unsupervised Learning 🫧</h1>
+    <h1 class="page-title">Unsupervised Learning <i data-icon="bubbles" data-size="52"></i></h1>
     <p class="page-desc">Kelompokkan data tanpa label. Pilih fitur numerik dan algoritma clustering, lalu lihat keanggotaan & kualitas cluster-nya.</p>
     <div id="uns-body"></div>
   </div>
 </section>
 
-<!-- ============ RESULTS ============ -->
+<!-- results -->
 <section class="view" data-view="results">
   <div class="page wrap">
     <div class="stepper" data-step="4"></div>
-    <h1 class="page-title">Hasil & Download 📊</h1>
+    <h1 class="page-title">Hasil & Download <i data-icon="chart" data-size="52"></i></h1>
     <p class="page-desc">Rangkuman analisis terakhir yang kamu jalankan, lengkap dengan tabel, grafik, dan tombol unduh CSV.</p>
     <div id="results-body"></div>
   </div>
 </section>
 </main>
 
-<!-- Library disimpan lokal di static/vendor (tidak bergantung CDN):
-     GSAP 3.15.1 (animasi) & Plotly.js 4.1.1 (grafik interaktif) -->
+<!-- GSAP 3.15.1 & Plotly.js 4.1.1 (lokal) -->
 <script src="/static/vendor/gsap.min.js"></script>
 <script src="/static/vendor/ScrollTrigger.min.js"></script>
 <script src="/static/vendor/plotly.min.js" charset="utf-8"></script>
-<!-- Kode aplikasi -->
+<script src="/static/js/icons.js"></script>
 <script src="/static/js/team.js"></script>
 <script src="/static/js/charts.js"></script>
 <script src="/static/js/anim.js"></script>
+<script src="/static/js/tarot.js"></script>
 <script src="/static/js/app.js"></script>
 </body>
 </html>

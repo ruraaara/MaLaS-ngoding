@@ -1,4 +1,4 @@
-"""Membaca & memvalidasi CSV sesuai batasan tugas."""
+# membaca & validasi CSV
 import io
 
 import pandas as pd
@@ -9,7 +9,7 @@ MAX_COLS = 30
 
 
 def read_csv(raw: bytes) -> pd.DataFrame:
-    """Baca CSV. Kalau hasilnya cuma 1 kolom, coba pemisah ';' (CSV dari Excel Indonesia)."""
+    # membaca CSV (fallback pemisah ;)
     df = pd.read_csv(io.BytesIO(raw))
     if df.shape[1] == 1:
         alt = pd.read_csv(io.BytesIO(raw), sep=";", decimal=",")
@@ -19,7 +19,7 @@ def read_csv(raw: bytes) -> pd.DataFrame:
 
 
 def validate(raw: bytes, df: pd.DataFrame | None = None) -> list[str]:
-    """Kembalikan daftar pesan error. List kosong = data valid."""
+    # cek batas ukuran, baris, kolom
     errors = []
     size_mb = len(raw) / (1024 * 1024)
     if size_mb > MAX_MB:
@@ -37,7 +37,7 @@ def validate(raw: bytes, df: pd.DataFrame | None = None) -> list[str]:
 
 
 def column_info(df: pd.DataFrame) -> pd.DataFrame:
-    """Ringkasan per kolom: tipe, jumlah unik, missing value."""
+    # info tiap kolom
     return pd.DataFrame({
         "Kolom": df.columns,
         "Tipe": ["Numerik" if pd.api.types.is_numeric_dtype(df[c]) else "Kategorik" for c in df.columns],

@@ -1,8 +1,4 @@
-"""Unsupervised learning: clustering.
-
-Algoritma dasar : K-Means
-Advanced clustering: Hierarchical (Agglomerative), DBSCAN, Gaussian Mixture Model (GMM)
-"""
+# unsupervised learning: clustering
 import numpy as np
 import pandas as pd
 from sklearn.cluster import DBSCAN, AgglomerativeClustering, KMeans
@@ -22,7 +18,7 @@ ALGORITHMS = {
 
 
 def prepare(df: pd.DataFrame, features: list, scale: bool) -> np.ndarray:
-    """Isi missing dengan median, lalu standardisasi (penting untuk algoritma berbasis jarak)."""
+    # imputasi median + standardisasi
     X = SimpleImputer(strategy="median").fit_transform(df[features])
     return StandardScaler().fit_transform(X) if scale else X
 
@@ -49,7 +45,7 @@ def fit(X: np.ndarray, algo: str, p: dict, seed: int = 42) -> dict:
 
 
 def evaluate(X: np.ndarray, labels: np.ndarray) -> dict:
-    """Metrik internal. Titik noise DBSCAN (-1) tidak ikut dihitung."""
+    # metrik clustering (tanpa noise)
     mask = labels != -1
     n_clusters = len(set(labels[mask]))
     res = {"n_clusters": n_clusters, "n_noise": int((~mask).sum()),
@@ -64,7 +60,7 @@ def evaluate(X: np.ndarray, labels: np.ndarray) -> dict:
 
 
 def k_scan(X: np.ndarray, algo: str, p: dict, k_max: int = 10) -> pd.DataFrame:
-    """Coba k = 2..k_max untuk membantu memilih jumlah cluster (elbow / silhouette / BIC)."""
+    # coba k = 2..k_max
     rows = []
     for k in range(2, k_max + 1):
         q = {**p, "k": k}
@@ -79,14 +75,14 @@ def k_scan(X: np.ndarray, algo: str, p: dict, k_max: int = 10) -> pd.DataFrame:
 
 
 def k_distance(X: np.ndarray, k: int) -> np.ndarray:
-    """Jarak ke tetangga ke-k (diurutkan). 'Siku' grafiknya = kandidat eps DBSCAN."""
+    # k-distance untuk DBSCAN
     nn = NearestNeighbors(n_neighbors=k).fit(X)
     dist, _ = nn.kneighbors(X)
     return np.sort(dist[:, -1])
 
 
 def project_2d(X: np.ndarray) -> tuple[np.ndarray, list]:
-    """PCA ke 2 dimensi untuk visualisasi. Kembalikan koordinat + % varians yang dijelaskan."""
+    # PCA 2D untuk visualisasi
     if X.shape[1] == 1:
         return np.column_stack([X[:, 0], np.zeros(len(X))]), [100.0, 0.0]
     pca = PCA(n_components=2, random_state=0)
@@ -95,10 +91,7 @@ def project_2d(X: np.ndarray) -> tuple[np.ndarray, list]:
 
 
 def dendrogram_data(X: np.ndarray, linkage: str, max_points: int = 150) -> dict:
-    """Koordinat garis dendrogram (dihitung scipy) untuk digambar di browser.
-
-    Untuk data besar diambil sampel acak max_points baris supaya tetap terbaca.
-    """
+    # data dendrogram (sampel)
     from scipy.cluster.hierarchy import dendrogram, linkage as scipy_linkage
 
     rng = np.random.default_rng(0)

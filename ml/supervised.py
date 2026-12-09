@@ -1,8 +1,4 @@
-"""Supervised learning: klasifikasi & regresi dengan pipeline scikit-learn.
-
-Alur: pisah train/test -> preprocessing (fit HANYA di data train) -> latih model
--> prediksi data test -> hitung metrik.
-"""
+# supervised learning: klasifikasi & regresi
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
@@ -28,16 +24,16 @@ ALGORITHMS = {
 
 
 def detect_task(y: pd.Series) -> str:
-    """Tebak jenis kasus: target non-numerik atau <=10 nilai unik -> klasifikasi."""
+    # tebak klasifikasi / regresi
     if not pd.api.types.is_numeric_dtype(y) or y.nunique() <= 10:
         return CLASSIFICATION
     return REGRESSION
 
 
 def build_model(task: str, algo: str, p: dict, seed: int):
-    """Buat objek model sesuai pilihan algoritma & parameter dari pengguna."""
+    # membuat model
     p = {**p}
-    if "max_depth" in p:  # dari form, 0 berarti "tanpa batas"
+    if "max_depth" in p:  # 0 = tanpa batas
         p["max_depth"] = int(p["max_depth"] or 0) or None
     if task == CLASSIFICATION:
         if algo == "Logistic Regression":
@@ -61,7 +57,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
 
 
 def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
-    """Numerik: isi missing pakai median + standardisasi. Kategorik: modus + one-hot."""
+    # preprocessing numerik & kategorik
     num = [c for c in X.columns if pd.api.types.is_numeric_dtype(X[c])]
     cat = [c for c in X.columns if c not in num]
     return ColumnTransformer([
@@ -74,7 +70,7 @@ def build_preprocessor(X: pd.DataFrame) -> ColumnTransformer:
 
 
 def _importance(pipe: Pipeline) -> pd.DataFrame | None:
-    """Pentingnya fitur: feature_importances_ (pohon) atau |koefisien| (model linear)."""
+    # pentingnya fitur
     model = pipe.named_steps["model"]
     names = pipe.named_steps["prep"].get_feature_names_out()
     names = [n.split("__", 1)[-1] for n in names]
@@ -102,7 +98,7 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
     if task == CLASSIFICATION:
         y = y.astype(str)
         if y.value_counts().min() >= 2:
-            stratify = y  # proporsi kelas di train & test dijaga sama
+            stratify = y
         else:
             notes.append("Ada kelas dengan < 2 data, jadi split tidak di-stratify.")
 
@@ -139,7 +135,7 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
         if hasattr(pipe, "predict_proba"):
             proba = pipe.predict_proba(X_test)
             pred["probabilitas_prediksi"] = proba.max(axis=1).round(4)
-            if len(labels) == 2:  # kurva ROC hanya untuk kasus biner
+            if len(labels) == 2:  # ROC khusus biner
                 pos = pipe.classes_[1]
                 fpr, tpr, _ = roc_curve(y_test, proba[:, 1], pos_label=pos)
                 result["roc"] = {"fpr": fpr, "tpr": tpr, "auc": roc_auc_score(y_test == pos, proba[:, 1]),

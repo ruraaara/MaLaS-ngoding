@@ -11,7 +11,7 @@
 
 | Modul | Isi |
 |---|---|
-| **Home** | Hero, fitur utama, carousel anggota tim, tombol "Mulai Analisis" |
+| **Home** | Hero, fitur utama, kartu tarot anggota tim (bisa digeser), tombol "Mulai Analisis" |
 | **Upload Data** | Drag & drop CSV, validasi batas (5 MB, 5.000 baris, 30 kolom), preview 5 baris, jumlah observasi/variabel, missing values, info kolom, statistik deskriptif |
 | **Supervised Learning** | Pilih target & fitur, klasifikasi atau regresi, 4 algoritma, atur parameter, proporsi train/test, seed. Metrik, visualisasi, tabel prediksi |
 | **Unsupervised Learning** | Pilih fitur numerik, standardisasi, 4 algoritma clustering, bantuan memilih k / eps, metrik, visualisasi, keanggotaan cluster |
@@ -82,6 +82,8 @@ malas-ngoding/
 │   ├── js/app.js            # logika halaman & pemanggilan API
 │   ├── js/charts.js         # grafik Plotly.js
 │   ├── js/anim.js           # animasi GSAP (aplikasi tetap jalan tanpa ini)
+│   ├── js/icons.js          # ikon SVG
+│   ├── js/tarot.js          # kartu tarot anggota tim
 │   ├── js/team.js           # data anggota kelompok
 │   └── vendor/              # gsap, ScrollTrigger, plotly (minified)
 ├── data/                    # dataset contoh
@@ -166,11 +168,12 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 
 ## Anggota & pembagian tugas
 
-| Nama | NIM | Peran | Tugas |
-|---|---|---|---|
-| Anggota 1 | 0000000001 | Ketua, Supervised Learning | Koordinasi tim, `ml/supervised.py`, metrik evaluasi |
-| Anggota 2 | 0000000002 | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik clustering |
-| Anggota 3 | 0000000003 | UI/UX & Front-end | `static/` (tema, animasi GSAP, grafik Plotly) |
-| Anggota 4 | 0000000004 | Data & Deployment | `ml/data.py`, dataset contoh, `main.py`, deploy PythonAnywhere, README |
+| Nama | NIM | Kartu | Peran | Tugas |
+|---|---|---|---|---|
+| Anggota 1 | 0000000001 | I · The Leader | Ketua & Integrasi | Koordinasi tim, integrasi API (`main.py`), pengujian akhir |
+| Anggota 2 | 0000000002 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma, metrik, confusion matrix, ROC |
+| Anggota 3 | 0000000003 | III · The Stars | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik |
+| Anggota 4 | 0000000004 | IV · The Artist | UI/UX & Front-end | `static/`: tema, ikon, animasi GSAP, grafik Plotly |
+| Anggota 5 | 0000000005 | V · The Engineer | Data & Deployment | `ml/data.py`, dataset contoh, deploy PythonAnywhere, README |
 
-*(Ganti tabel ini dan `static/js/team.js` dengan data asli.)*
+*(Ganti tabel ini dan `static/js/team.js` dengan data asli. Foto anggota bisa ditaruh di `static/img/` lalu diisi di kolom `foto`.)*

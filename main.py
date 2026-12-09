@@ -1,13 +1,4 @@
-"""MaLaS ngoding: backend FastAPI.
-
-Server ini melakukan dua hal:
-1. Menyajikan halaman web (folder static/).
-2. Menyediakan API analisis: browser mengirim file CSV + pengaturan,
-   server menjalankan scikit-learn, lalu mengembalikan hasil dalam JSON.
-
-Server tidak menyimpan data apa pun (stateless): setiap request membawa file CSV-nya sendiri.
-Jalankan lokal: uvicorn main:app --reload
-"""
+# MaLaS ngoding - backend FastAPI
 import json
 import math
 from pathlib import Path
@@ -32,9 +23,9 @@ SAMPLES = {
 app = FastAPI(title="MaLaS ngoding API")
 
 
-# ---------- helper ----------
+# helper
 def clean(obj):
-    """Ubah tipe numpy/pandas jadi tipe JSON biasa (NaN -> null)."""
+    # ubah ke tipe JSON (NaN -> null)
     if isinstance(obj, dict):
         return {str(k): clean(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -55,7 +46,7 @@ def clean(obj):
 
 
 async def load_upload(file: UploadFile) -> pd.DataFrame:
-    """Baca file dari request dan pastikan lolos batasan (5 MB, 5.000 baris, 30 kolom)."""
+    # membaca & validasi file upload
     raw = await file.read()
     errors = dataio.validate(raw)
     if errors:
@@ -76,7 +67,7 @@ def check_columns(df: pd.DataFrame, cols: list):
         raise HTTPException(400, f"Kolom tidak ditemukan: {', '.join(missing)}")
 
 
-# ---------- API ----------
+# API
 @app.get("/api/health")
 def health():
     return {"status": "ok"}
@@ -102,7 +93,7 @@ def sample_file(sample_id: str):
 
 @app.post("/api/summary")
 async def summary(file: UploadFile = File(...)):
-    """Statistik ringkas + preview 5 baris pertama."""
+    # ringkasan data + preview
     df = await load_upload(file)
     info = dataio.column_info(df)
     return clean({
@@ -181,7 +172,7 @@ async def unsupervised(file: UploadFile = File(...), config: str = Form(...)):
     if fitted["proba"] is not None:
         out["probabilitas_keanggotaan"] = np.round(fitted["proba"], 4)
 
-    # Profil cluster: rata-rata tiap fitur (satuan asli) per cluster
+    # profil cluster (rata-rata tiap fitur)
     profile = out.groupby("cluster")[features].mean().round(3)
     sizes = out["cluster"].value_counts().sort_index()
 
@@ -192,7 +183,6 @@ async def unsupervised(file: UploadFile = File(...), config: str = Form(...)):
         "sizes": {"cluster": sizes.index.tolist(), "count": sizes.values},
         "profile": {"clusters": profile.index.tolist(), "features": features,
                     "values": profile.values,
-                    # versi z-score untuk warna heatmap agar fitur beda satuan bisa dibandingkan
                     "z": ((profile - df[features].mean()) / df[features].std(ddof=0).replace(0, 1)).round(3).values},
         "assignments_preview": out.head(100).astype(object).where(out.head(100).notna(), None),
         "assignments_csv": out.to_csv(index=False),
@@ -204,7 +194,7 @@ async def unsupervised(file: UploadFile = File(...), config: str = Form(...)):
 
 @app.post("/api/k-scan")
 async def k_scan(file: UploadFile = File(...), config: str = Form(...)):
-    """Bantu pilih k: silhouette (dan inertia/BIC) untuk k = 2..10."""
+    # silhouette untuk k = 2..10
     df = await load_upload(file)
     cfg = json.loads(config)
     X = _cluster_input(df, cfg)
@@ -214,14 +204,14 @@ async def k_scan(file: UploadFile = File(...), config: str = Form(...)):
 
 @app.post("/api/k-distance")
 async def k_distance(file: UploadFile = File(...), config: str = Form(...)):
-    """Grafik k-distance untuk membantu memilih eps DBSCAN."""
+    # k-distance untuk pilih eps
     df = await load_upload(file)
     cfg = json.loads(config)
     X = _cluster_input(df, cfg)
     return clean({"distances": uns.k_distance(X, int(cfg["params"]["min_samples"]))})
 
 
-# ---------- halaman web ----------
+# halaman web
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 
