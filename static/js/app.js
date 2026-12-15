@@ -217,8 +217,8 @@ function paramInput(def, value, scope) {
   const id = `${scope}-${def.key}`;
   const hint = def.hint ? `<span class="hint">${def.hint}</span>` : "";
   if (def.type === "range") {
-    const shown = def.zeroLabel && +value === 0 ? def.zeroLabel : value;
-    return `<div><label class="f" for="${id}">${def.label} <span class="range-val" id="${id}-v">${shown}</span></label>
+    return `<div><label class="f" for="${id}">${def.label}</label>
+      <input type="number" class="range-num" id="${id}-v" min="${def.min}" max="${def.max}" step="${typeStep(def)}" value="${value}" aria-label="Ketik ${def.label} (${def.min} sampai ${def.max})" title="Bisa diketik, ${def.min} sampai ${def.max}">
       <input type="range" id="${id}" data-param="${def.key}" min="${def.min}" max="${def.max}" step="${def.step}" value="${value}">${hint}</div>`;
   }
   if (def.type === "select") {
@@ -226,6 +226,29 @@ function paramInput(def, value, scope) {
       ${def.options.map(o => `<option value="${o}" ${String(o) === String(value) ? "selected" : ""}>${o}</option>`).join("")}</select>${hint}</div>`;
   }
   return `<div><label class="f">${def.label}</label><label class="switch"><input type="checkbox" data-param="${def.key}" ${value ? "checked" : ""}> Ya</label>${hint}</div>`;
+}
+
+// langkah untuk angka yang diketik: bebas tiap 1 (bilangan bulat) atau tiap 0,01 (desimal)
+const typeStep = def => Number.isInteger(def.step) ? 1 : 0.01;
+
+// kotak angka di atas slider: bisa diketik, nilainya dijaga di antara min dan max
+function bindNumber(num, slider, def, onValue) {
+  num.addEventListener("input", () => {
+    const v = num.valueAsNumber;
+    if (Number.isNaN(v) || v < def.min || v > def.max) return; // tunggu sampai angkanya valid
+    if (Number.isInteger(def.step) && !Number.isInteger(v)) return;
+    slider.value = v;
+    onValue(v);
+  });
+  num.addEventListener("change", () => {
+    let v = num.valueAsNumber;
+    if (Number.isNaN(v)) v = Number(slider.value);
+    v = Math.min(def.max, Math.max(def.min, v));
+    v = Number.isInteger(def.step) ? Math.round(v) : Math.round(v * 100) / 100;
+    num.value = v;
+    slider.value = v;
+    onValue(v);
+  });
 }
 
 function readParam(el, def) {
@@ -243,7 +266,7 @@ const SUP_ALGOS = {
   Regresi: [["Regresi Linear", "Garis/bidang terbaik (OLS)"], ["K-Nearest Neighbors", "Rata-rata k tetangga terdekat"],
             ["Decision Tree", "Aturan if-else bertingkat"], ["Random Forest", "Gabungan banyak pohon (ensemble)"]],
 };
-const DEPTH = { key: "max_depth", label: "Kedalaman maksimum pohon", type: "range", min: 0, max: 30, step: 1, value: 5, zeroLabel: "∞", hint: "0 = tanpa batas (rawan overfitting)." };
+const DEPTH = { key: "max_depth", label: "Kedalaman maksimum pohon", type: "range", min: 0, max: 30, step: 1, value: 5, hint: "0 = tanpa batas (rawan overfitting)." };
 function supParams(algo, task) {
   return {
     "Logistic Regression": [
@@ -274,6 +297,8 @@ function initSupCfg() {
   const algo = SUP_ALGOS[task][0][0];
   S.sup = { target, task, features: cols.filter(c => c !== target), algo, params: defaults(supParams(algo, task)), test_size: 0.2, seed: 42 };
 }
+
+const splitInfo = t => `${Math.round(t * 100)}% testing, ${Math.round((1 - t) * 100)}% training.`;
 
 function renderSup() {
   const body = $("#sup-body");
@@ -306,8 +331,10 @@ function renderSup() {
       <div class="block">
         <h3><span class="n">3</span>Pembagian data</h3>
         <div class="row">
-          <div><label class="f" for="sup-test">Proporsi data testing <span class="range-val" id="sup-test-v">${Math.round(c.test_size * 100)}% test · ${Math.round((1 - c.test_size) * 100)}% train</span></label>
-            <input type="range" id="sup-test" min="0.1" max="0.5" step="0.05" value="${c.test_size}"></div>
+          <div><label class="f" for="sup-test">Proporsi data testing (%)</label>
+            <input type="number" class="range-num" id="sup-test-v" min="10" max="50" step="1" value="${Math.round(c.test_size * 100)}" aria-label="Ketik persen data testing (10 sampai 50)" title="Bisa diketik, 10 sampai 50">
+            <input type="range" id="sup-test" min="10" max="50" step="5" value="${Math.round(c.test_size * 100)}">
+            <span class="hint" id="sup-test-info">${splitInfo(c.test_size)}</span></div>
           <div><label class="f" for="sup-seed">Random state (seed)</label><input type="number" id="sup-seed" value="${c.seed}" min="0">
             <span class="hint">Seed sama = pembagian data & hasil sama setiap dijalankan.</span></div>
         </div>
@@ -363,14 +390,18 @@ function bindSup() {
     const def = defs.find(d => d.key === el.dataset.param);
     c.params[def.key] = readParam(el, def);
     const v = $(`#sup-${def.key}-v`);
-    if (v) v.textContent = def.zeroLabel && +el.value === 0 ? def.zeroLabel : el.value;
+    if (v) v.value = el.value;
     scheduleSup();
   }));
-  $("#sup-test").oninput = e => {
-    c.test_size = +e.target.value;
-    $("#sup-test-v").textContent = `${Math.round(c.test_size * 100)}% test · ${Math.round((1 - c.test_size) * 100)}% train`;
+  defs.filter(d => d.type === "range").forEach(def =>
+    bindNumber($(`#sup-${def.key}-v`), $(`#sup-${def.key}`), def, v => { c.params[def.key] = v; scheduleSup(); }));
+  const setTest = pct => {
+    c.test_size = pct / 100;
+    $("#sup-test-info").textContent = splitInfo(c.test_size);
     scheduleSup();
   };
+  $("#sup-test").oninput = e => { $("#sup-test-v").value = e.target.value; setTest(+e.target.value); };
+  bindNumber($("#sup-test-v"), $("#sup-test"), { min: 10, max: 50, step: 1 }, setTest);
   $("#sup-seed").onchange = e => { c.seed = Math.max(0, parseInt(e.target.value) || 0); scheduleSup(); };
   $("#sup-run").onclick = runSup;
 }
@@ -545,9 +576,11 @@ function bindUns() {
     const def = defs.find(d => d.key === el.dataset.param);
     c.params[def.key] = readParam(el, def);
     const v = $(`#uns-${def.key}-v`);
-    if (v) v.textContent = el.value;
+    if (v) v.value = el.value;
     scheduleUns();
   }));
+  defs.filter(d => d.type === "range").forEach(def =>
+    bindNumber($(`#uns-${def.key}-v`), $(`#uns-${def.key}`), def, v => { c.params[def.key] = v; scheduleUns(); }));
   $("#uns-run").onclick = runUns;
   $("#uns-helper-btn").onclick = runHelper;
 }

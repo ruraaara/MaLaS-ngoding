@@ -1,7 +1,7 @@
 # salin isi file ini ke file WSGI di tab Web PythonAnywhere, lalu ganti USERNAME
 import sys
 
-PROJECT_DIR = "/home/USERNAME/malas-ngoding"
+PROJECT_DIR = "/home/USERNAME/MaLaS-ngoding"
 if PROJECT_DIR not in sys.path:
     sys.path.insert(0, PROJECT_DIR)
 

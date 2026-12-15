@@ -2,8 +2,8 @@
 
 **MaLaS ngoding** adalah web app untuk mata kuliah **Pembelajaran Mesin Statistik**. Pengguna bisa mengunggah dataset CSV, memilih fitur & algoritma, mengatur parameter, lalu melihat hasil **supervised learning** dan **unsupervised learning (clustering)** secara interaktif tanpa menulis kode.
 
-- 🌐 **Aplikasi online:** `https://ruraaara.pythonanywhere.com/#home` 
-- 📦 **Repository:** `https://github.com/ruraaara/MaLaS-ngoding/tree/main` 
+- 🌐 **Aplikasi online:** https://ruraaara.pythonanywhere.com
+- 📦 **Repository:** https://github.com/ruraaara/MaLaS-ngoding
 
 ---
 
@@ -70,7 +70,7 @@ Server **tidak menyimpan data** (stateless). File CSV disimpan di memori browser
 
 ### Struktur folder
 ```
-malas-ngoding/
+MaLaS-ngoding/
 ├── main.py                  # FastAPI: endpoint API + menyajikan halaman
 ├── ml/
 │   ├── data.py              # baca & validasi CSV (batas 5 MB / 5.000 baris / 30 kolom)
@@ -115,8 +115,8 @@ Dokumentasi interaktif otomatis tersedia di `/docs` setelah server jalan.
 ## Menjalankan di komputer sendiri
 
 ```bash
-git clone https://github.com/<akun>/malas-ngoding.git
-cd malas-ngoding
+git clone https://github.com/ruraaara/MaLaS-ngoding.git
+cd MaLaS-ngoding
 python -m venv .venv
 # Windows: .venv\Scripts\activate   |   Mac/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -131,13 +131,13 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 1. Daftar akun **Beginner (gratis)** di [pythonanywhere.com](https://www.pythonanywhere.com/).
 2. Buka tab **Consoles → Bash**, lalu jalankan:
    ```bash
-   git clone https://github.com/<akun>/malas-ngoding.git
-   cd malas-ngoding
+   git clone https://github.com/ruraaara/MaLaS-ngoding.git
+   cd MaLaS-ngoding
    python3.13 -m pip install --user -r requirements-pythonanywhere.txt
    ```
 3. Buka tab **Web → Add a new web app → Next → Manual configuration → Python 3.13 → Next**.
 4. Masih di tab **Web**, klik link **WSGI configuration file**, hapus semua isinya, tempel isi `pythonanywhere_wsgi.py`, ganti `USERNAME` dengan username kamu, lalu **Save**.
-5. Di bagian **Static files** tambahkan: URL `/static/` → Directory `/home/<username>/malas-ngoding/static` (supaya file CSS/JS/grafik disajikan langsung, lebih cepat).
+5. Di bagian **Static files** tambahkan: URL `/static/` → Directory `/home/<username>/MaLaS-ngoding/static` (supaya file CSS/JS/grafik disajikan langsung, lebih cepat).
 6. Klik tombol hijau **Reload**, lalu buka `https://<username>.pythonanywhere.com`.
 
 > ⚠️ Web app akun gratis mati otomatis kalau tidak diperpanjang. Login sebulan sekali dan klik **"Run until 1 month from today"** di tab Web, terutama selama periode penilaian.
@@ -153,7 +153,7 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 1. Buka aplikasi, klik **Mulai Analisis**.
 2. **Upload** file CSV (atau klik salah satu dataset contoh). Cek ringkasan & preview datanya.
 3. Klik **Pilih Metode / Lanjut**, lalu pilih **Supervised** atau **Unsupervised**.
-4. Atur variabel, algoritma, dan parameter. Hasil dihitung ulang otomatis setiap pengaturan berubah.
+4. Atur variabel, algoritma, dan parameter. Nilai parameter bisa digeser lewat slider atau diketik di kotak angkanya. Hasil dihitung ulang otomatis setiap pengaturan berubah.
 5. Scroll ke bawah untuk melihat metrik, grafik, dan tabel, lalu klik **Download CSV**.
 6. Menu ☰ di kiri atas → **Hasil & Download** untuk melihat rangkuman analisis terakhir.
 
@@ -170,10 +170,8 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 
 | Nama | NIM | Kartu | Peran | Tugas |
 |---|---|---|---|---|
-| Anggota 1 | 0000000001 | I · The Leader | Ketua & Integrasi | Koordinasi tim, integrasi API (`main.py`), pengujian akhir |
-| Anggota 2 | 0000000002 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma, metrik, confusion matrix, ROC |
-| Anggota 3 | 0000000003 | III · The Stars | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik |
-| Anggota 4 | 0000000004 | IV · The Artist | UI/UX & Front-end | `static/`: tema, ikon, animasi GSAP, grafik Plotly |
-| Anggota 5 | 0000000005 | V · The Engineer | Data & Deployment | `ml/data.py`, dataset contoh, deploy PythonAnywhere, README |
-
-*(Ganti tabel ini dan `static/js/team.js` dengan data asli. Foto anggota bisa ditaruh di `static/img/` lalu diisi di kolom `foto`.)*
+| Andara Salbriya Utami | 24031030024 | I · The Leader | Ketua & Integrasi | Koordinasi tim, integrasi API (`main.py`), pengujian akhir |
+| Kaffah Inaiyah Eltrisa | 24031030038 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma, metrik, confusion matrix, ROC |
+| Naura Nadhifa Qurratuain | 24031030031 | III · The Stars | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik |
+| Ghailan Maulana Handayani | 24031030040 | IV · The Artist | UI/UX & Front-end | `static/`: tema, ikon, animasi GSAP, grafik Plotly |
+| Rafly Asta Nurdian | 24031030030 | V · The Engineer | Data & Deployment | `ml/data.py`, dataset contoh, deploy PythonAnywhere, README |
