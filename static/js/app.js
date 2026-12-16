@@ -233,18 +233,23 @@ const typeStep = def => Number.isInteger(def.step) ? 1 : 0.01;
 
 // kotak angka di atas slider: bisa diketik, nilainya dijaga di antara min dan max
 function bindNumber(num, slider, def, onValue) {
-  num.addEventListener("input", () => {
-    const v = num.valueAsNumber;
-    if (Number.isNaN(v) || v < def.min || v > def.max) return; // tunggu sampai angkanya valid
-    if (Number.isInteger(def.step) && !Number.isInteger(v)) return;
-    slider.value = v;
-    onValue(v);
-  });
+  const step = Number(def.step) || 1;
+  const precision = step.toString().includes(".")
+    ? step.toString().split(".")[1].length
+    : 0;
+
+  const normalize = value => {
+    let v = Number(value);
+    v = Math.min(def.max, Math.max(def.min, v));
+    v = Math.round((v - def.min) / step) * step + def.min;
+    return Number(v.toFixed(precision));
+  };
+
   num.addEventListener("change", () => {
     let v = num.valueAsNumber;
     if (Number.isNaN(v)) v = Number(slider.value);
-    v = Math.min(def.max, Math.max(def.min, v));
-    v = Number.isInteger(def.step) ? Math.round(v) : Math.round(v * 100) / 100;
+
+    v = normalize(v);
     num.value = v;
     slider.value = v;
     onValue(v);
