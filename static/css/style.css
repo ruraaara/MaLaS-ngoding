@@ -186,7 +186,14 @@ main { position: relative; }
 .section-head.center { text-align: center; } .section-head.center p { margin-inline: auto; }
 .deck-area { display: flex; align-items: center; justify-content: center; gap: clamp(1.5rem, 9vw, 8rem); }
 .deck-btn { position: relative; z-index: 20; }
-.deck { position: relative; width: 270px; height: 440px; outline: none; touch-action: pan-y; }
+.deck {
+  position: relative;
+  width: min(270px, 65vw);
+  aspect-ratio: 27 / 44;
+  height: auto;
+  outline: none;
+  touch-action: pan-y;
+}
 .tarot {
   position: absolute; inset: 0; border-radius: 26px; background: var(--white); border: 3px solid var(--ink);
   box-shadow: 0 8px 0 var(--ink); padding: 10px; user-select: none; cursor: grab; will-change: transform;
@@ -385,3 +392,26 @@ input[type=range] { width: 100%; accent-color: var(--lav-deep); }
   .kpi { font-size: .85rem; } .kpi .ico-svg { width: 18px; height: 18px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+/* Responsive */
+@media (max-width: 768px) {
+  /* kode responsive sebelumnya */
+}
+
+/* Tambahan responsive */
+@media (max-width: 768px) {
+  .section {
+    padding: 5rem 0 2rem;
+  }
+
+  .deck-area {
+    gap: 1rem;
+  }
+
+  .card {
+    padding: 1.2rem;
+  }
+
+  .page {
+    padding-top: 90px;
+  }
+}
