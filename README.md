@@ -1,7 +1,10 @@
 # MaLaS ngoding ✦
 
-**MaLaS ngoding** adalah web app untuk mata kuliah **Pembelajaran Mesin Statistik**. Pengguna bisa mengunggah dataset CSV, memilih fitur & algoritma, mengatur parameter, lalu melihat hasil **supervised learning** dan **unsupervised learning (clustering)** secara interaktif tanpa menulis kode.
+MaLaS ngoding merupakan aplikasi berbasis web yang dibuat untuk memenuhi tugas mata kuliah Pembelajaran Mesin Statistik. Aplikasi ini dirancang untuk membantu pengguna melakukan analisis machine learning tanpa harus menulis kode secara langsung.
 
+Pengguna dapat mengunggah dataset dalam format CSV, memilih variabel yang digunakan, menentukan algoritma, serta mengatur parameter analisis. Hasilnya ditampilkan dalam bentuk metrik evaluasi, grafik, dan tabel yang dapat diunduh.
+
+Aplikasi ini mencakup dua jenis pembelajaran mesin, yaitu supervised learning untuk klasifikasi dan regresi serta unsupervised learning untuk clustering.
 - 🌐 **Aplikasi online:** https://ruraaara.pythonanywhere.com
 - 📦 **Repository:** https://github.com/ruraaara/MaLaS-ngoding
 
