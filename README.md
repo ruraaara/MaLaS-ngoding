@@ -70,7 +70,7 @@ Batasan file yang dapat diunggah:
 - **Frontend:** HTML, CSS, JavaScript biasa (tanpa build step)
 - **Animasi:** [GSAP](https://gsap.com/) + ScrollTrigger
 - **Grafik:** [Plotly.js](https://plotly.com/javascript/)
-- **Hosting:** [PythonAnywhere](https://www.pythonanywhere.com/) (akun gratis, tanpa kartu)
+- **Hosting:** [PythonAnywhere](https://www.pythonanywhere.com/) 
 
 GSAP dan Plotly.js disimpan di `static/vendor/` sehingga aplikasi tidak bergantung pada CDN.
 
