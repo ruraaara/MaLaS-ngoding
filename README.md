@@ -185,7 +185,7 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 | Nama | NIM | Kartu | Peran | Tugas |
 |---|---|---|---|---|
 | Andara Salbriya Utami | 24031030024 | I · The Leader | Ketua & Integrasi | Koordinasi tim, integrasi API (`main.py`), pengujian akhir |
-| Kaffah Inaiyah Eltrisa | 24031030038 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma, metrik, confusion matrix, ROC |
+| Kaffah Inaiyah Eltrisa | 24031030038 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma klasifikasi & 6 algoritma regresi (Logistic/Linear, Polinomial, Spline, KNN, SVM, Random Forest), metrik, confusion matrix, ROC |
 | Naura Nadhifa Qurratuain | 24031030031 | III · The Stars | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik |
 | Ghailan Maulana Handayani | 24031030040 | IV · The Artist | UI/UX & Front-end | `static/`: tema, ikon, animasi GSAP, grafik Plotly |
 | Rafly Asta Nurdian | 24031030030 | V · The Engineer | Data & Deployment | `ml/data.py`, dataset contoh, deploy PythonAnywhere, README |
