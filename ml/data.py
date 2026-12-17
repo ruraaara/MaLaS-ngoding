@@ -9,10 +9,14 @@ MAX_COLS = 30
 
 
 def read_csv(raw: bytes) -> pd.DataFrame:
-    # membaca CSV (fallback pemisah ;)
-    df = pd.read_csv(io.BytesIO(raw))
+    # membaca CSV (UTF-8 atau latin-1; fallback pemisah ;)
+    try:
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text = raw.decode("latin-1")
+    df = pd.read_csv(io.StringIO(text))
     if df.shape[1] == 1:
-        alt = pd.read_csv(io.BytesIO(raw), sep=";", decimal=",")
+        alt = pd.read_csv(io.StringIO(text), sep=";", decimal=",")
         if alt.shape[1] > 1:
             df = alt
     return df
