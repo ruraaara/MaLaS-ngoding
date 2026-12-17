@@ -84,6 +84,12 @@ def _importance(pipe: Pipeline) -> pd.DataFrame | None:
     out = pd.DataFrame({"Fitur": names, "Nilai": values, "Jenis": label})
     return out.sort_values("Nilai", ascending=False).head(15)
 
+def _label_key(s):
+    # urutkan label numerik secara numerik (1, 2, 10), bukan teks
+    try:
+        return (0, float(s), s)
+    except ValueError:
+        return (1, 0.0, s)
 
 def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
         params: dict, test_size: float, seed: int) -> dict:
@@ -94,17 +100,31 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
     if dropped:
         notes.append(f"{dropped} baris dengan target kosong dibuang.")
 
+       if not features:
+        raise ValueError("Pilih minimal satu fitur.")
+    if target in features:
+        raise ValueError("Variabel target tidak boleh ikut menjadi fitur.")
+
     stratify = None
     if task == CLASSIFICATION:
         y = y.astype(str)
-        if y.value_counts().min() >= 2:
+        n_class = y.nunique()
+        if n_class < 2:
+            raise ValueError("Target hanya punya satu kelas, klasifikasi butuh minimal dua kelas.")
+        n_test = int(np.ceil(test_size * len(y)))
+        if y.value_counts().min() >= 2 and n_test >= n_class and len(y) - n_test >= n_class:
             stratify = y
         else:
-            notes.append("Ada kelas dengan < 2 data, jadi split tidak di-stratify.")
+            notes.append("Jumlah data per kelas terlalu sedikit, jadi split tidak di-stratify.")
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=seed, stratify=stratify)
 
+    params = {**params}
+    if "n_neighbors" in params and params["n_neighbors"] > len(X_train):
+        notes.append(f"k KNN diturunkan dari {params['n_neighbors']} menjadi {len(X_train)} "
+                     f"karena data training hanya {len(X_train)} baris.")
+        params["n_neighbors"] = len(X_train)
     pipe = Pipeline([("prep", build_preprocessor(X)),
                      ("model", build_model(task, algo, params, seed))])
     pipe.fit(X_train, y_train)
