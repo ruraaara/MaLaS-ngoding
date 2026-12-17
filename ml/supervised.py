@@ -99,12 +99,10 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
     dropped = len(df) - len(data)
     if dropped:
         notes.append(f"{dropped} baris dengan target kosong dibuang.")
-
-       if not features:
+    if not features:
         raise ValueError("Pilih minimal satu fitur.")
     if target in features:
         raise ValueError("Variabel target tidak boleh ikut menjadi fitur.")
-
     stratify = None
     if task == CLASSIFICATION:
         y = y.astype(str)
