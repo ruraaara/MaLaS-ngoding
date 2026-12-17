@@ -23,8 +23,11 @@ Aplikasi ini memiliki beberapa halaman utama yang mendukung proses analisis, mul
 Batasan file yang dapat diunggah:
 
 -Ukuran file maksimal 5 MB.
+
 -Jumlah baris maksimal 5.000.
+
 -Jumlah kolom maksimal 30.
+
 -Format file yang digunakan adalah CSV.
 
 ### Algoritma
