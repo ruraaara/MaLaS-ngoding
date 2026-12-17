@@ -503,7 +503,7 @@ const UNS_ALGOS = [
   ["DBSCAN", "Advanced", "Berbasis kepadatan, bentuk bebas, deteksi noise"],
   ["Gaussian Mixture Model", "Advanced", "Model probabilistik, soft clustering"],
 ];
-const K = { key: "k", label: "Jumlah cluster (k)", type: "range", min: 2, max: 15, step: 1, value: 3 };
+const K = { key: "k", label: "Jumlah cluster (k)", type: "range", min: 2, max: 50, step: 1, value: 3 };
 const UNS_PARAMS = {
   "K-Means": [K, { key: "n_init", label: "Jumlah inisialisasi (n_init)", type: "range", min: 1, max: 50, step: 1, value: 10, hint: "K-Means diulang dengan centroid awal berbeda, diambil hasil terbaik." }],
   "Hierarchical (Agglomerative)": [K, { key: "linkage", label: "Metode linkage", type: "select", options: ["ward", "complete", "average", "single"], value: "ward",
