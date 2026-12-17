@@ -294,7 +294,7 @@ function supParams(algo, task) {
       { key: "n_neighbors", label: "Jumlah tetangga (k)", type: "range", min: 1, max: 50, step: 1, value: 5, hint: "k kecil = sensitif noise, k besar = terlalu halus." },
       { key: "weights", label: "Bobot tetangga", type: "select", options: ["uniform", "distance"], value: "uniform", hint: "distance: tetangga yang lebih dekat lebih berpengaruh." }],
     "SVM": [
-      { key: "C", label: "C (penalti kesalahan)", type: "select", options: [0.1, 1, 10, 100], value: 1, hint: "C besar = margin sempit, rawan overfitting." },
+      { key: "C", label: "C (penalti kesalahan)", type: "select", options: [0.1, 1, 10, 100, 1000], value: 1, hint: "C besar = margin sempit, rawan overfitting." },
       { key: "kernel", label: "Kernel", type: "select", options: ["rbf", "linear", "poly"], value: "rbf", hint: "rbf/poly = batas nonlinear, linear = garis lurus." },
       { key: "gamma", label: "Gamma", type: "select", options: ["scale", "auto"], value: "scale", hint: "Seberapa jauh pengaruh satu titik data (rbf/poly)." },
       ...(task === "Regresi" ? [{ key: "epsilon", label: "Epsilon (lebar tabung ε)", type: "select", options: [0.01, 0.1, 0.5, 1], value: 0.1, hint: "Error di dalam tabung ε tidak dihitung." }] : [])],
@@ -346,6 +346,7 @@ function renderSup() {
         <h3><span class="n">2</span>Algoritma & parameter</h3>
         <div class="algos" id="sup-algos">${SUP_ALGOS[c.task].map(([a, d]) => `<button class="algo ${a === c.algo ? "on" : ""}" data-algo="${a}"><b>${a}</b><small>${d}</small></button>`).join("")}</div>
         <br><div class="row" id="sup-params">${supParams(c.algo, c.task).map(d => paramInput(d, c.params[d.key], "sup")).join("")}</div>
+        ${c.algo !== "Regresi Linear" ? `<br><button class="btn small" id="sup-tune-btn">${icon("search", 20)} Cari parameter terbaik</button><div id="sup-tune"></div>` : ""}
       </div>
       <div class="block">
         <h3><span class="n">3</span>Pembagian data</h3>
@@ -423,6 +424,34 @@ function bindSup() {
   bindNumber($("#sup-test-v"), $("#sup-test"), { min: 10, max: 50, step: 1 }, setTest);
   $("#sup-seed").onchange = e => { c.seed = Math.max(0, parseInt(e.target.value) || 0); scheduleSup(); };
   $("#sup-run").onclick = runSup;
+  if ($("#sup-tune-btn")) $("#sup-tune-btn").onclick = runTune;
+}
+
+// cari parameter terbaik (cross-validation di data train)
+async function runTune() {
+  const c = S.sup, box = $("#sup-tune");
+  if (!c.features.length) return;
+  box.innerHTML = `<p>Mencoba beberapa nilai dengan cross-validation ${loadingDots}</p>`;
+  try {
+    const r = await api("/api/supervised/tune", S.file, c);
+    if (r.algo !== c.algo) return;
+    c.params[r.param] = r.best;
+    rerenderSup();
+    showTune(r);
+  } catch (err) { box.innerHTML = `<div class="alert">${icon("warn")}${esc(err.message)}</div>`; }
+}
+
+function showTune(r) {
+  const def = supParams(r.algo, S.sup.task).find(d => d.key === r.param);
+  const lbl = v => r.param === "max_depth" && v === 0 ? "tanpa batas" : String(v);
+  const best = r.rows.find(x => x.nilai === r.best);
+  $("#sup-tune").innerHTML = `<br><div class="chart" id="sup-tune-chart"></div>
+    <p class="hint">Tiap nilai <b>${esc(def.label)}</b> dicoba dengan ${r.folds}-fold cross-validation di data train saja, data test tidak disentuh.
+    ${r.metric} CV tertinggi ada di <b>${lbl(r.best)}</b> (${fmt(best.cv)}), jadi nilai itu langsung dipasang dan model dilatih ulang.
+    Kalau garis train jauh di atas garis CV, model mulai overfitting.</p>
+    ${r.notes.map(n => `<p class="hint">${esc(n)}</p>`).join("")}`;
+  Charts.tune("sup-tune-chart", r, lbl);
+  Anim.pop("#sup-tune .chart");
 }
 
 function rerenderSup() {

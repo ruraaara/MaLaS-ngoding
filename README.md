@@ -45,6 +45,7 @@ Batasan file yang dapat diunggah:
 - Metrik klasifikasi: akurasi, presisi, recall, F1 (weighted), confusion matrix, laporan per kelas, kurva ROC + AUC (khusus biner).
 - Metrik regresi: R², MAE, RMSE, R² data train (untuk cek overfitting), plot aktual vs prediksi & residual.
 - Pentingnya fitur: feature importance (Random Forest) atau |koefisien| (model linear, SVM kernel linear).
+- Cari parameter terbaik: satu parameter utama tiap algoritma (C, k, degree, n_knots, max_depth) dicoba dengan cross-validation 5-fold **hanya di data train**, lalu nilai terbaik dipasang otomatis.
 
 **Unsupervised / clustering**
 | Algoritma | Kategori | Parameter |

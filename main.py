@@ -110,10 +110,7 @@ async def summary(file: UploadFile = File(...)):
     })
 
 
-@app.post("/api/supervised")
-async def supervised(file: UploadFile = File(...), config: str = Form(...)):
-    df = await load_upload(file)
-    cfg = json.loads(config)
+def _sup_check(df, cfg):
     target, features = cfg["target"], cfg["features"]
     check_columns(df, features + [target])
     if not features:
@@ -125,6 +122,28 @@ async def supervised(file: UploadFile = File(...), config: str = Form(...)):
         raise HTTPException(400, "Regresi butuh target numerik. Pilih Klasifikasi atau ganti target.")
     if task == sup.CLASSIFICATION and df[target].nunique() > 50:
         raise HTTPException(400, "Target punya > 50 kelas. Untuk target kontinu, pakai Regresi.")
+    return target, features, task
+
+
+@app.post("/api/supervised/tune")
+async def supervised_tune(file: UploadFile = File(...), config: str = Form(...)):
+    # cari parameter terbaik dengan cross-validation
+    df = await load_upload(file)
+    cfg = json.loads(config)
+    target, features, task = _sup_check(df, cfg)
+    try:
+        res = sup.tune(df, target, features, task, cfg["algo"], cfg["params"],
+                       cfg["test_size"], int(cfg.get("seed", 42)))
+    except ValueError as e:
+        raise HTTPException(400, f"Pencarian gagal: {e}")
+    return clean(res)
+
+
+@app.post("/api/supervised")
+async def supervised(file: UploadFile = File(...), config: str = Form(...)):
+    df = await load_upload(file)
+    cfg = json.loads(config)
+    target, features, task = _sup_check(df, cfg)
     try:
         res = sup.run(df, target, features, task, cfg["algo"], cfg["params"],
                       cfg["test_size"], int(cfg.get("seed", 42)))

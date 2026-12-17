@@ -97,6 +97,14 @@ const Charts = {
     plot(el, traces, baseLayout("Bantu pilih jumlah cluster (k)", { xaxis: { title: "k", dtick: 1 }, yaxis: { title: "Silhouette" },
       yaxis2: second ? { title: second, overlaying: "y", side: "right", showgrid: false } : undefined, legend: { orientation: "h", y: -0.25 } }));
   },
+  tune(el, r, lbl) {
+    const x = r.rows.map(d => lbl(d.nilai));
+    plot(el, [
+      { x, y: r.rows.map(d => d.cv), error_y: { type: "data", array: r.rows.map(d => d.cv_std), visible: true, color: "#7B5CFF" },
+        name: `${r.metric} cross-validation (↑ lebih baik)`, mode: "lines+markers", line: { width: 4, color: "#7B5CFF" }, marker: { size: 10 } },
+      { x, y: r.rows.map(d => d.train), name: `${r.metric} train`, mode: "lines+markers", line: { width: 3, dash: "dot", color: "#22B8A6" } }],
+      baseLayout(`Mencari ${r.param} terbaik`, { xaxis: { title: r.param, type: "category" }, yaxis: { title: r.metric }, legend: { orientation: "h", y: -0.35 } }));
+  },
   kDistance(el, dist, k) {
     plot(el, [{ y: dist, mode: "lines", line: { width: 4, color: "#FF8FC7" } }],
       baseLayout(`Grafik k-distance (k = ${k})`, { xaxis: { title: "Data (diurutkan)" }, yaxis: { title: `Jarak ke tetangga ke-${k}` } }));

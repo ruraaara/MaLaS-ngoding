@@ -1,4 +1,5 @@
 # supervised learning: klasifikasi & regresi
+import time
 from math import comb
 
 import numpy as np
@@ -10,7 +11,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix, f1_score,
                              mean_absolute_error, mean_squared_error, precision_score, r2_score,
                              recall_score, roc_auc_score, roc_curve)
-from sklearn.model_selection import train_test_split
+from sklearn.model_selection import KFold, StratifiedKFold, cross_validate, train_test_split
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, SplineTransformer, StandardScaler
@@ -44,7 +45,7 @@ def build_model(task: str, algo: str, p: dict, seed: int):
         if algo == "K-Nearest Neighbors":
             return KNeighborsClassifier(n_neighbors=p["n_neighbors"], weights=p["weights"])
         if algo == "SVM":
-            return SVC(C=float(p["C"]), kernel=p["kernel"], gamma=p["gamma"], probability=True, random_state=seed)
+            return SVC(C=float(p["C"]), kernel=p["kernel"], gamma=p["gamma"], random_state=seed)
         return RandomForestClassifier(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
                                       random_state=seed, n_jobs=1)
     if algo == "Regresi Linear":
@@ -99,8 +100,8 @@ def _label_key(s):
     except ValueError:
         return (1, 0.0, s)
 
-def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
-        params: dict, test_size: float, seed: int) -> dict:
+def _split(df, target, features, task, test_size, seed):
+    # buang target kosong lalu bagi train/test
     data = df[features + [target]].dropna(subset=[target])
     X, y = data[features], data[target]
     notes = []
@@ -125,6 +126,17 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
 
     X_train, X_test, y_train, y_test = train_test_split(
         X, y, test_size=test_size, random_state=seed, stratify=stratify)
+    return X, y, X_train, X_test, y_train, y_test, notes
+
+
+def _poly_too_big(X, X_train, degree):
+    n_in = build_preprocessor(X).fit_transform(X_train).shape[1]
+    return comb(n_in + int(degree), int(degree)) > 5000
+
+
+def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
+        params: dict, test_size: float, seed: int) -> dict:
+    X, y, X_train, X_test, y_train, y_test, notes = _split(df, target, features, task, test_size, seed)
 
     params = {**params}
     if "n_neighbors" in params and params["n_neighbors"] > len(X_train):
@@ -133,10 +145,8 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
         params["n_neighbors"] = len(X_train)
     pipe = Pipeline([("prep", build_preprocessor(X)),
                      ("model", build_model(task, algo, params, seed))])
-    if algo == "Regresi Polinomial":
-        n_in = pipe.named_steps["prep"].fit_transform(X_train).shape[1]
-        if comb(n_in + int(params["degree"]), int(params["degree"])) > 5000:
-            raise ValueError("Fitur polinomial terlalu banyak. Kurangi degree atau jumlah fitur.")
+    if algo == "Regresi Polinomial" and _poly_too_big(X, X_train, params["degree"]):
+        raise ValueError("Fitur polinomial terlalu banyak. Kurangi degree atau jumlah fitur.")
     pipe.fit(X_train, y_train)
     y_pred = pipe.predict(X_test)
 
@@ -170,6 +180,11 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
                 fpr, tpr, _ = roc_curve(y_test, proba[:, 1], pos_label=pos)
                 result["roc"] = {"fpr": fpr, "tpr": tpr, "auc": roc_auc_score(y_test == pos, proba[:, 1]),
                                  "positive": pos}
+        elif len(labels) == 2 and hasattr(pipe, "decision_function"):
+            # SVM: ROC dari skor decision_function
+            score, pos = pipe.decision_function(X_test), pipe.classes_[1]
+            fpr, tpr, _ = roc_curve(y_test, score, pos_label=pos)
+            result["roc"] = {"fpr": fpr, "tpr": tpr, "auc": roc_auc_score(y_test == pos, score), "positive": pos}
     else:
         rmse = float(np.sqrt(mean_squared_error(y_test, y_pred)))
         result["metrics"] = {
@@ -183,3 +198,58 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
 
     result["predictions"] = pred.reset_index(names="indeks_baris")
     return result
+
+
+# parameter yang dicari dan kandidat nilainya
+TUNE = {
+    "Logistic Regression": ("C", [0.01, 0.1, 1, 10, 100]),
+    "Regresi Polinomial": ("degree", [2, 3, 4]),
+    "Regresi Spline": ("n_knots", [3, 4, 5, 6, 7, 8, 9, 10]),
+    "K-Nearest Neighbors": ("n_neighbors", [1, 3, 5, 7, 9, 11, 15, 21, 31]),
+    "SVM": ("C", [0.1, 1, 10, 100, 1000]),
+    "Random Forest": ("max_depth", [2, 4, 6, 8, 12, 16, 0]),
+}
+
+
+def tune(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
+         params: dict, test_size: float, seed: int, max_rows: int = 2000, budget: float = 20) -> dict:
+    # cross-validation hanya di data train
+    if algo not in TUNE:
+        raise ValueError(f"{algo} tidak punya parameter yang perlu dicari.")
+    X, y, X_train, _, y_train, _, notes = _split(df, target, features, task, test_size, seed)
+    notes = []
+    if len(X_train) > max_rows:
+        idx = np.random.RandomState(seed).permutation(len(X_train))[:max_rows]
+        X_train, y_train = X_train.iloc[idx], y_train.iloc[idx]
+        notes.append(f"Supaya cepat, pencarian memakai {max_rows} sampel acak dari data train.")
+    if task == CLASSIFICATION:
+        folds = int(min(5, y_train.value_counts().min()))
+        if folds < 2:
+            raise ValueError("Ada kelas dengan data terlalu sedikit untuk cross-validation.")
+        cv, scoring, metric = StratifiedKFold(folds, shuffle=True, random_state=seed), "accuracy", "Akurasi"
+    else:
+        folds = 5
+        cv, scoring, metric = KFold(folds, shuffle=True, random_state=seed), "r2", "R²"
+    key, values = TUNE[algo]
+    if key == "n_neighbors":
+        values = [v for v in values if v <= len(X_train) * (folds - 1) // folds]
+    rows, start = [], time.time()
+    for v in values:
+        p = {**params, key: v}
+        if algo == "Random Forest":
+            p["n_estimators"] = min(int(p["n_estimators"]), 50)
+        if algo == "Regresi Polinomial" and _poly_too_big(X, X_train, v):
+            notes.append(f"degree {v} dilewati karena fiturnya terlalu banyak.")
+            continue
+        pipe = Pipeline([("prep", build_preprocessor(X)), ("model", build_model(task, algo, p, seed))])
+        sc = cross_validate(pipe, X_train, y_train, cv=cv, scoring=scoring, return_train_score=True)
+        rows.append({"nilai": v, "cv": float(np.mean(sc["test_score"])), "cv_std": float(np.std(sc["test_score"])),
+                     "train": float(np.mean(sc["train_score"]))})
+        if time.time() - start > budget:
+            notes.append("Pencarian dihentikan lebih awal karena batas waktu.")
+            break
+    if not rows:
+        raise ValueError("Tidak ada nilai parameter yang bisa dicoba.")
+    best = max(rows, key=lambda r: r["cv"])
+    return {"algo": algo, "param": key, "rows": rows, "best": best["nilai"], "metric": metric,
+            "folds": folds, "n_rows": len(X_train), "notes": notes}
