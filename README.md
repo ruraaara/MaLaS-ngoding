@@ -1,6 +1,6 @@
 # MaLaS ngoding ✦
 
-MaLaS ngoding merupakan aplikasi berbasis web yang dibuat untuk memenuhi tugas mata kuliah Pembelajaran Mesin Statistik. Aplikasi ini dirancang untuk membantu pengguna melakukan analisis machine learning tanpa harus menulis kode secara langsung.
+MaLaS ngoding merupakan aplikasi berbasis web yang dibuat untuk memenuhi tugas mata kuliah Machine Learning Statistics (Pembelajaran Mesin Statistika). Nama MaLaS diambil dari **Ma**chine **L**e**a**rning **S**tatistics. Aplikasi ini dirancang untuk membantu pengguna melakukan analisis machine learning tanpa harus menulis kode secara langsung.
 
 Pengguna dapat mengunggah dataset dalam format CSV, memilih variabel yang digunakan, menentukan algoritma, serta mengatur parameter analisis. Hasilnya ditampilkan dalam bentuk metrik evaluasi, grafik, dan tabel yang dapat diunduh.
 

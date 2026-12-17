@@ -428,3 +428,7 @@ input[type=range] { width: 100%; accent-color: var(--lav-deep); }
   }
 }
 
+
+/* singkatan MaLaS */
+.acro b { color: var(--lav-deep); font-weight: 800; }
+footer b { color: var(--ink); }
