@@ -11,20 +11,22 @@ from sklearn.preprocessing import StandardScaler
 
 ALGORITHMS = {
     "K-Means": "Dasar · partisi berbasis centroid",
-    "Hierarchical (Agglomerative)": "Advanced · menggabungkan cluster bertahap",
+    "Hierarchical (Agglomerative)": "Advanced · menggabungkan cluster bertahap",  # ganti "Advanced" jadi "Dasar" kalau tidak ada di materi
     "DBSCAN": "Advanced · berbasis kepadatan, bisa deteksi noise",
     "Gaussian Mixture Model": "Advanced · model probabilistik (soft clustering)",
 }
-
 
 def prepare(df: pd.DataFrame, features: list, scale: bool) -> np.ndarray:
     # imputasi median + standardisasi
     X = SimpleImputer(strategy="median").fit_transform(df[features])
     return StandardScaler().fit_transform(X) if scale else X
 
-
 def fit(X: np.ndarray, algo: str, p: dict, seed: int = 42) -> dict:
     out = {"proba": None, "bic": None, "aic": None}
+    # BARU: k tidak boleh lebih besar dari jumlah data
+    p = {**p}
+    if "k" in p:
+        p["k"] = int(max(2, min(p["k"], len(X) - 1)))
     if algo == "K-Means":
         model = KMeans(n_clusters=p["k"], n_init=p["n_init"], random_state=seed)
         out["labels"] = model.fit_predict(X)
@@ -43,7 +45,6 @@ def fit(X: np.ndarray, algo: str, p: dict, seed: int = 42) -> dict:
         out["bic"], out["aic"] = model.bic(X), model.aic(X)
     return out
 
-
 def evaluate(X: np.ndarray, labels: np.ndarray) -> dict:
     # metrik clustering (tanpa noise)
     mask = labels != -1
@@ -57,14 +58,17 @@ def evaluate(X: np.ndarray, labels: np.ndarray) -> dict:
         res["davies_bouldin"] = davies_bouldin_score(Xm, lm)
         res["calinski_harabasz"] = calinski_harabasz_score(Xm, lm)
     return res
-
-
-def k_scan(X: np.ndarray, algo: str, p: dict, k_max: int = 10) -> pd.DataFrame:
-    # coba k = 2..k_max
+    
+def k_scan(X: np.ndarray, algo: str, p: dict, k_max: int = 10, max_rows: int = 2000) -> pd.DataFrame:
+    # coba k = 2..k_max (data besar disampel supaya ringan di hosting gratis)
+    if len(X) > max_rows:
+        X = X[np.random.default_rng(0).choice(len(X), size=max_rows, replace=False)]
     rows = []
-    for k in range(2, k_max + 1):
-        q = {**p, "k": k}
-        res = fit(X, algo, q)
+    for k in range(2, min(k_max, len(X) - 1) + 1):
+        try:
+            res = fit(X, algo, {**p, "k": k})
+        except ValueError:
+            continue  # lewati k yang gagal, scan tetap lanjut
         row = {"k": k, "Silhouette": evaluate(X, res["labels"])["silhouette"]}
         if algo == "K-Means":
             row["Inertia (WCSS)"] = res["inertia"]
