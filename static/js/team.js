@@ -13,7 +13,7 @@ const TEAM = [
     arcana: "The Oracle", angka: "II", emblem: "orb", warna: "mint",
     peran: "Supervised Learning",
     deskripsi: "Membangun pipeline klasifikasi dan regresi, dari preprocessing sampai metrik evaluasi di data test.",
-    tugas: ["Logistic, Linear, Polinomial & Spline", "KNN, SVM & Random Forest", "Metrik, confusion matrix, ROC"],
+    tugas: ["Logistic, Linear, Polinomial & Spline", "KNN, SVM & Random Forest", "Metrik, ROC & cari parameter terbaik"],
   },
   {
     nama: "Naura Nadhifa Qurratuain", nim: "NIM 24031030031", foto: "",

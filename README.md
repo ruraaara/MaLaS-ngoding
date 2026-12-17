@@ -168,7 +168,7 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 1. Buka aplikasi, klik **Mulai Analisis**.
 2. **Upload** file CSV (atau klik salah satu dataset contoh). Cek ringkasan & preview datanya.
 3. Klik **Pilih Metode / Lanjut**, lalu pilih **Supervised** atau **Unsupervised**.
-4. Atur variabel, algoritma, dan parameter. Nilai parameter bisa digeser lewat slider atau diketik di kotak angkanya. Hasil dihitung ulang otomatis setiap pengaturan berubah.
+4. Atur variabel, algoritma, dan parameter. Nilai parameter bisa digeser lewat slider atau diketik di kotak angkanya. Hasil dihitung ulang otomatis setiap pengaturan berubah. Di supervised, klik **Cari parameter terbaik** untuk mencari nilai parameter dengan cross-validation, nilainya langsung dipasang.
 5. Scroll ke bawah untuk melihat metrik, grafik, dan tabel, lalu klik **Download CSV**.
 6. Menu ☰ di kiri atas → **Hasil & Download** untuk melihat rangkuman analisis terakhir.
 
@@ -186,7 +186,7 @@ PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `p
 | Nama | NIM | Kartu | Peran | Tugas |
 |---|---|---|---|---|
 | Andara Salbriya Utami | 24031030024 | I · The Leader | Ketua & Integrasi | Koordinasi tim, integrasi API (`main.py`), pengujian akhir |
-| Kaffah Inaiyah Eltrisa | 24031030038 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma klasifikasi & 6 algoritma regresi (Logistic/Linear, Polinomial, Spline, KNN, SVM, Random Forest), metrik, confusion matrix, ROC |
+| Kaffah Inaiyah Eltrisa | 24031030038 | II · The Oracle | Supervised Learning | `ml/supervised.py`: 4 algoritma klasifikasi & 6 algoritma regresi (Logistic/Linear, Polinomial, Spline, KNN, SVM, Random Forest), metrik, confusion matrix, ROC, cari parameter terbaik (cross-validation) |
 | Naura Nadhifa Qurratuain | 24031030031 | III · The Stars | Unsupervised Learning | `ml/unsupervised.py`: K-Means, Hierarchical, DBSCAN, GMM, metrik |
 | Ghailan Maulana Handayani | 24031030040 | IV · The Artist | UI/UX & Front-end | `static/`: tema, ikon, animasi GSAP, grafik Plotly |
 | Rafly Asta Nurdian | 24031030030 | V · The Engineer | Data & Deployment | `ml/data.py`, dataset contoh, deploy PythonAnywhere, README |
