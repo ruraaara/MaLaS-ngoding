@@ -11,7 +11,7 @@ from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix, f1_score,
                              mean_absolute_error, mean_squared_error, precision_score, r2_score,
                              recall_score, roc_auc_score, roc_curve)
-from sklearn.model_selection import KFold, StratifiedKFold, cross_validate, train_test_split
+from sklearn.model_selection import KFold, StratifiedKFold, train_test_split
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, SplineTransformer, StandardScaler
@@ -207,12 +207,12 @@ TUNE = {
     "Regresi Spline": ("n_knots", [3, 4, 5, 6, 7, 8, 9, 10]),
     "K-Nearest Neighbors": ("n_neighbors", [1, 3, 5, 7, 9, 11, 15, 21, 31]),
     "SVM": ("C", [0.1, 1, 10, 100, 1000]),
-    "Random Forest": ("max_depth", [2, 4, 6, 8, 12, 16, 0]),
+    "Random Forest": ("max_depth", [2, 4, 6, 8, 12, 0]),
 }
 
 
 def tune(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
-         params: dict, test_size: float, seed: int, max_rows: int = 2000, budget: float = 20) -> dict:
+         params: dict, test_size: float, seed: int, max_rows: int = 1000, budget: float = 8) -> dict:
     # cross-validation hanya di data train
     if algo not in TUNE:
         raise ValueError(f"{algo} tidak punya parameter yang perlu dicari.")
@@ -223,13 +223,13 @@ def tune(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
         X_train, y_train = X_train.iloc[idx], y_train.iloc[idx]
         notes.append(f"Supaya cepat, pencarian memakai {max_rows} sampel acak dari data train.")
     if task == CLASSIFICATION:
-        folds = int(min(5, y_train.value_counts().min()))
+        folds = int(min(3, y_train.value_counts().min()))
         if folds < 2:
             raise ValueError("Ada kelas dengan data terlalu sedikit untuk cross-validation.")
-        cv, scoring, metric = StratifiedKFold(folds, shuffle=True, random_state=seed), "accuracy", "Akurasi"
+        cv, score, metric = StratifiedKFold(folds, shuffle=True, random_state=seed), accuracy_score, "Akurasi"
     else:
-        folds = 5
-        cv, scoring, metric = KFold(folds, shuffle=True, random_state=seed), "r2", "R²"
+        folds = 3
+        cv, score, metric = KFold(folds, shuffle=True, random_state=seed), r2_score, "R²"
     key, values = TUNE[algo]
     if key == "n_neighbors":
         values = [v for v in values if v <= len(X_train) * (folds - 1) // folds]
@@ -237,14 +237,18 @@ def tune(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
     for v in values:
         p = {**params, key: v}
         if algo == "Random Forest":
-            p["n_estimators"] = min(int(p["n_estimators"]), 50)
+            p["n_estimators"] = min(int(p["n_estimators"]), 30)
         if algo == "Regresi Polinomial" and _poly_too_big(X, X_train, v):
             notes.append(f"degree {v} dilewati karena fiturnya terlalu banyak.")
             continue
-        pipe = Pipeline([("prep", build_preprocessor(X)), ("model", build_model(task, algo, p, seed))])
-        sc = cross_validate(pipe, X_train, y_train, cv=cv, scoring=scoring, return_train_score=True)
-        rows.append({"nilai": v, "cv": float(np.mean(sc["test_score"])), "cv_std": float(np.std(sc["test_score"])),
-                     "train": float(np.mean(sc["train_score"]))})
+        cv_sc, tr_sc = [], []
+        for tr, va in cv.split(X_train, y_train):  # loop manual, tanpa joblib
+            pipe = Pipeline([("prep", build_preprocessor(X)), ("model", build_model(task, algo, p, seed))])
+            pipe.fit(X_train.iloc[tr], y_train.iloc[tr])
+            cv_sc.append(score(y_train.iloc[va], pipe.predict(X_train.iloc[va])))
+            tr_sc.append(score(y_train.iloc[tr], pipe.predict(X_train.iloc[tr])))
+        rows.append({"nilai": v, "cv": float(np.mean(cv_sc)), "cv_std": float(np.std(cv_sc)),
+                     "train": float(np.mean(tr_sc))})
         if time.time() - start > budget:
             notes.append("Pencarian dihentikan lebih awal karena batas waktu.")
             break

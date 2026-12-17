@@ -24,7 +24,7 @@ async function api(path, file, config) {
   fd.append("file", file);
   if (config) fd.append("config", JSON.stringify(config));
   const res = await fetch(path, { method: "POST", body: fd });
-  const data = await res.json().catch(() => ({ detail: "Respon server tidak valid." }));
+  const data = await res.json().catch(() => ({ detail: `Server tidak merespons dengan benar (kode ${res.status}). Coba lagi sebentar lagi.` }));
   if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Terjadi kesalahan di server.");
   return data;
 }

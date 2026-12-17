@@ -136,6 +136,8 @@ async def supervised_tune(file: UploadFile = File(...), config: str = Form(...))
                        cfg["test_size"], int(cfg.get("seed", 42)))
     except ValueError as e:
         raise HTTPException(400, f"Pencarian gagal: {e}")
+    except Exception as e:
+        raise HTTPException(500, f"Pencarian gagal ({type(e).__name__}): {e}")
     return clean(res)
 
 
