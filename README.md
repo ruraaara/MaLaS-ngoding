@@ -36,13 +36,15 @@ Batasan file yang dapat diunggah:
 | Klasifikasi | Regresi | Parameter yang bisa diatur |
 |---|---|---|
 | Logistic Regression | Regresi Linear | C, max_iter / fit_intercept |
+| - | Regresi Polinomial | degree |
+| - | Regresi Spline | n_knots, degree, alpha (Ridge) |
 | K-Nearest Neighbors | K-Nearest Neighbors | k, bobot (uniform/distance) |
-| Decision Tree | Decision Tree | max_depth, min_samples_split, criterion |
+| SVM (SVC) | SVM (SVR) | C, kernel, gamma / epsilon |
 | Random Forest | Random Forest | n_estimators, max_depth |
 
 - Metrik klasifikasi: akurasi, presisi, recall, F1 (weighted), confusion matrix, laporan per kelas, kurva ROC + AUC (khusus biner).
 - Metrik regresi: R², MAE, RMSE, R² data train (untuk cek overfitting), plot aktual vs prediksi & residual.
-- Pentingnya fitur: feature importance (pohon) atau |koefisien| (model linear).
+- Pentingnya fitur: feature importance (Random Forest) atau |koefisien| (model linear, SVM kernel linear).
 
 **Unsupervised / clustering**
 | Algoritma | Kategori | Parameter |

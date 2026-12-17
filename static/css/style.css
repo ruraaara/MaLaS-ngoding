@@ -354,6 +354,7 @@ input[type=range] { width: 100%; accent-color: var(--lav-deep); }
 .pick.on { background: var(--mint); box-shadow: 0 3px 0 var(--ink); }
 .pick:disabled { opacity: .35; cursor: not-allowed; }
 .algos { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .8rem; }
+@media (min-width: 760px) { .algos:has(> :nth-child(6)) { grid-template-columns: repeat(3, 1fr); } }
 .algo { text-align: left; padding: 1rem; border-radius: 20px; border: 3px solid var(--ink); background: var(--white); cursor: pointer; transition: .15s; }
 .algo b { display: block; font-family: 'Fredoka'; font-size: 1.05rem; }
 .algo small { color: var(--ink-soft); }

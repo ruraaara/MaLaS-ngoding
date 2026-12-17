@@ -196,7 +196,7 @@ function renderUpload() {
         <a class="method sup" href="#supervised">
           <div class="m-ico">${icon("target", 48)}</div><h3>Supervised Learning</h3>
           <p>Punya kolom target (label)? Latih model untuk memprediksinya, lalu ukur seberapa akurat.</p>
-          <div class="tags"><span>Klasifikasi</span><span>Regresi</span><span>Logistic/Linear</span><span>KNN</span><span>Decision Tree</span><span>Random Forest</span></div>
+          <div class="tags"><span>Klasifikasi</span><span>Regresi</span><span>Logistic/Linear</span><span>Polinomial</span><span>Spline</span><span>KNN</span><span>SVM</span><span>Random Forest</span></div>
           <span class="go">Pilih ini →</span>
         </a>
         <a class="method uns" href="#unsupervised">
@@ -272,9 +272,10 @@ const defaults = defs => Object.fromEntries(defs.map(d => [d.key, d.value]));
 // supervised learning
 const SUP_ALGOS = {
   Klasifikasi: [["Logistic Regression", "Model linear + fungsi logistik"], ["K-Nearest Neighbors", "Voting k tetangga terdekat"],
-                ["Decision Tree", "Aturan if-else bertingkat"], ["Random Forest", "Gabungan banyak pohon (ensemble)"]],
-  Regresi: [["Regresi Linear", "Garis/bidang terbaik (OLS)"], ["K-Nearest Neighbors", "Rata-rata k tetangga terdekat"],
-            ["Decision Tree", "Aturan if-else bertingkat"], ["Random Forest", "Gabungan banyak pohon (ensemble)"]],
+                ["SVM", "Garis pemisah margin maksimum + kernel"], ["Random Forest", "Gabungan banyak pohon (ensemble)"]],
+  Regresi: [["Regresi Linear", "Garis/bidang terbaik (OLS)"], ["Regresi Polinomial", "Kurva pangkat x, x², x³ (nonlinear)"],
+            ["Regresi Spline", "Kurva mulus per potongan (knot)"], ["K-Nearest Neighbors", "Rata-rata k tetangga terdekat"],
+            ["SVM", "SVR: tabung ε di sekitar kurva + kernel"], ["Random Forest", "Gabungan banyak pohon (ensemble)"]],
 };
 const DEPTH = { key: "max_depth", label: "Kedalaman maksimum pohon", type: "range", min: 0, max: 30, step: 1, value: 5, hint: "0 = tanpa batas (rawan overfitting)." };
 function supParams(algo, task) {
@@ -283,12 +284,20 @@ function supParams(algo, task) {
       { key: "C", label: "C (kebalikan kekuatan regularisasi)", type: "select", options: [0.01, 0.1, 1, 10, 100], value: 1, hint: "C kecil = regularisasi kuat, model lebih sederhana." },
       { key: "max_iter", label: "Iterasi maksimum", type: "range", min: 100, max: 2000, step: 100, value: 500 }],
     "Regresi Linear": [{ key: "fit_intercept", label: "Pakai intercept (β₀)", type: "check", value: true }],
+    "Regresi Polinomial": [
+      { key: "degree", label: "Derajat polinomial (degree)", type: "range", min: 2, max: 4, step: 1, value: 2, hint: "Degree tinggi = kurva makin lentur, rawan overfitting." }],
+    "Regresi Spline": [
+      { key: "n_knots", label: "Jumlah knot", type: "range", min: 3, max: 10, step: 1, value: 5, hint: "Knot = titik sambung antar potongan kurva." },
+      { key: "degree", label: "Derajat spline", type: "range", min: 1, max: 3, step: 1, value: 3, hint: "3 = cubic spline." },
+      { key: "alpha", label: "Alpha (penghalusan Ridge)", type: "select", options: [0.01, 0.1, 1, 10], value: 1, hint: "Alpha besar = kurva lebih halus." }],
     "K-Nearest Neighbors": [
       { key: "n_neighbors", label: "Jumlah tetangga (k)", type: "range", min: 1, max: 50, step: 1, value: 5, hint: "k kecil = sensitif noise, k besar = terlalu halus." },
       { key: "weights", label: "Bobot tetangga", type: "select", options: ["uniform", "distance"], value: "uniform", hint: "distance: tetangga yang lebih dekat lebih berpengaruh." }],
-    "Decision Tree": [DEPTH,
-      { key: "min_samples_split", label: "Minimal data untuk split", type: "range", min: 2, max: 40, step: 1, value: 2 },
-      ...(task === "Klasifikasi" ? [{ key: "criterion", label: "Kriteria split", type: "select", options: ["gini", "entropy"], value: "gini" }] : [])],
+    "SVM": [
+      { key: "C", label: "C (penalti kesalahan)", type: "select", options: [0.1, 1, 10, 100], value: 1, hint: "C besar = margin sempit, rawan overfitting." },
+      { key: "kernel", label: "Kernel", type: "select", options: ["rbf", "linear", "poly"], value: "rbf", hint: "rbf/poly = batas nonlinear, linear = garis lurus." },
+      { key: "gamma", label: "Gamma", type: "select", options: ["scale", "auto"], value: "scale", hint: "Seberapa jauh pengaruh satu titik data (rbf/poly)." },
+      ...(task === "Regresi" ? [{ key: "epsilon", label: "Epsilon (lebar tabung ε)", type: "select", options: [0.01, 0.1, 0.5, 1], value: 0.1, hint: "Error di dalam tabung ε tidak dihitung." }] : [])],
     "Random Forest": [
       { key: "n_estimators", label: "Jumlah pohon", type: "range", min: 10, max: 300, step: 10, value: 100 },
       { ...DEPTH, value: 0 }],
@@ -467,7 +476,7 @@ function renderSupResult(box, r, px) {
     ["Data train / test", `${r.n_train}/${r.n_test}`, "jumlah baris"],
   ];
   const warnings = [...r.notes];
-  if (!isClf && M["R² data train"] - M["R²"] > 0.15) warnings.push("R² train jauh di atas R² test: indikasi overfitting. Coba kurangi kedalaman pohon atau naikkan k.");
+  if (!isClf && M["R² data train"] - M["R²"] > 0.15) warnings.push("R² train jauh di atas R² test: indikasi overfitting. Coba kurangi kedalaman pohon, naikkan k, atau turunkan degree.");
   if (isClf && M["Akurasi"] === 1) warnings.push("Akurasi 100%: pastikan tidak ada fitur yang 'membocorkan' target (mis. ID atau turunan target).");
 
   const charts = isClf ? [`${px}-cm`, r.roc ? `${px}-roc` : null, r.importance ? `${px}-imp` : null] : [`${px}-avp`, `${px}-res`, r.importance ? `${px}-imp` : null];
@@ -479,7 +488,7 @@ function renderSupResult(box, r, px) {
     ${warnings.map(w => `<div class="alert info">${icon("bulb")}${esc(w)}</div>`).join("")}
     ${resHead("chart", "Visualisasi")}
     <div class="grid-2">${ids.map((id, i) => `<div class="chart" id="${id}" ${ids.length % 2 && i === ids.length - 1 ? 'style="grid-column:1/-1"' : ""}></div>`).join("")}</div>
-    ${!r.importance ? `<p class="hint">KNN tidak punya koefisien / feature importance bawaan, jadi grafik pentingnya fitur tidak ditampilkan.</p>` : ""}
+    ${!r.importance ? `<p class="hint">${esc(r.algo)} tidak punya koefisien / feature importance per fitur asli, jadi grafik pentingnya fitur tidak ditampilkan.</p>` : ""}
     ${isClf ? `${resHead("list", "Laporan per kelas", "precision, recall, f1-score, dan support (jumlah data) tiap kelas")}${table(r.report)}` : ""}
     ${resHead("orb", "Hasil prediksi (data test)", `Menampilkan ${Math.min(100, r.n_test)} dari ${r.n_test} baris. File CSV berisi semuanya.`)}
     ${table(r.predictions_preview)}

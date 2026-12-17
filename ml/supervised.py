@@ -1,25 +1,28 @@
 # supervised learning: klasifikasi & regresi
+from math import comb
+
 import numpy as np
 import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.linear_model import LinearRegression, LogisticRegression, Ridge
 from sklearn.metrics import (accuracy_score, classification_report, confusion_matrix, f1_score,
                              mean_absolute_error, mean_squared_error, precision_score, r2_score,
                              recall_score, roc_auc_score, roc_curve)
 from sklearn.model_selection import train_test_split
 from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
+from sklearn.preprocessing import OneHotEncoder, PolynomialFeatures, SplineTransformer, StandardScaler
+from sklearn.svm import SVC, SVR
 
 CLASSIFICATION = "Klasifikasi"
 REGRESSION = "Regresi"
 
 ALGORITHMS = {
-    CLASSIFICATION: ["Logistic Regression", "K-Nearest Neighbors", "Decision Tree", "Random Forest"],
-    REGRESSION: ["Regresi Linear", "K-Nearest Neighbors", "Decision Tree", "Random Forest"],
+    CLASSIFICATION: ["Logistic Regression", "K-Nearest Neighbors", "SVM", "Random Forest"],
+    REGRESSION: ["Regresi Linear", "Regresi Polinomial", "Regresi Spline", "K-Nearest Neighbors",
+                 "SVM", "Random Forest"],
 }
 
 
@@ -40,18 +43,23 @@ def build_model(task: str, algo: str, p: dict, seed: int):
             return LogisticRegression(C=p["C"], max_iter=p["max_iter"])
         if algo == "K-Nearest Neighbors":
             return KNeighborsClassifier(n_neighbors=p["n_neighbors"], weights=p["weights"])
-        if algo == "Decision Tree":
-            return DecisionTreeClassifier(max_depth=p["max_depth"], min_samples_split=p["min_samples_split"],
-                                          criterion=p["criterion"], random_state=seed)
+        if algo == "SVM":
+            return SVC(C=float(p["C"]), kernel=p["kernel"], gamma=p["gamma"], probability=True, random_state=seed)
         return RandomForestClassifier(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
                                       random_state=seed, n_jobs=1)
     if algo == "Regresi Linear":
         return LinearRegression(fit_intercept=p["fit_intercept"])
+    if algo == "Regresi Polinomial":
+        return Pipeline([("poly", PolynomialFeatures(degree=int(p["degree"]), include_bias=False)),
+                         ("lin", LinearRegression())])
+    if algo == "Regresi Spline":
+        # basis spline per fitur (aditif), Ridge sebagai penalti penghalusan
+        return Pipeline([("spline", SplineTransformer(n_knots=int(p["n_knots"]), degree=int(p["degree"]))),
+                         ("ridge", Ridge(alpha=float(p["alpha"])))])
     if algo == "K-Nearest Neighbors":
         return KNeighborsRegressor(n_neighbors=p["n_neighbors"], weights=p["weights"])
-    if algo == "Decision Tree":
-        return DecisionTreeRegressor(max_depth=p["max_depth"], min_samples_split=p["min_samples_split"],
-                                     random_state=seed)
+    if algo == "SVM":
+        return SVR(C=float(p["C"]), kernel=p["kernel"], gamma=p["gamma"], epsilon=float(p.get("epsilon", 0.1)))
     return RandomForestRegressor(n_estimators=p["n_estimators"], max_depth=p["max_depth"],
                                  random_state=seed, n_jobs=1)
 
@@ -125,6 +133,10 @@ def run(df: pd.DataFrame, target: str, features: list, task: str, algo: str,
         params["n_neighbors"] = len(X_train)
     pipe = Pipeline([("prep", build_preprocessor(X)),
                      ("model", build_model(task, algo, params, seed))])
+    if algo == "Regresi Polinomial":
+        n_in = pipe.named_steps["prep"].fit_transform(X_train).shape[1]
+        if comb(n_in + int(params["degree"]), int(params["degree"])) > 5000:
+            raise ValueError("Fitur polinomial terlalu banyak. Kurangi degree atau jumlah fitur.")
     pipe.fit(X_train, y_train)
     y_pred = pipe.predict(X_test)
 
