@@ -137,8 +137,7 @@ uvicorn main:app --reload
 ```
 Buka `http://localhost:8000`.
 
-## Deploy ke PythonAnywhere (gratis, tanpa kartu)
-
+## Deploy ke PythonAnywhere (gratis)
 PythonAnywhere menjalankan aplikasi WSGI, sedangkan FastAPI adalah ASGI. File `pythonanywhere_wsgi.py` memakai [a2wsgi](https://pypi.org/project/a2wsgi/) sebagai jembatan, jadi `main.py` tidak perlu diubah. pandas, numpy, scikit-learn, dan SciPy sudah terpasang bawaan di PythonAnywhere.
 
 1. Daftar akun **Beginner (gratis)** di [pythonanywhere.com](https://www.pythonanywhere.com/).
