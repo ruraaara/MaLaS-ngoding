@@ -435,21 +435,31 @@ async function runTune() {
   try {
     const r = await api("/api/supervised/tune", S.file, c);
     if (r.algo !== c.algo) return;
+    const old = S.supResult;
+    const before = { value: c.params[r.param], score: old && old.algo === r.algo && old.task === c.task ? old.metrics[r.metric] : null };
     c.params[r.param] = r.best;
-    rerenderSup();
-    showTune(r);
+    const y = window.scrollY;
+    renderSup();
+    window.scrollTo(0, y);
+    showTune(r, before);
+    await runSup();
+    const res = S.supResult;
+    if (res && res.algo === r.algo && $("#sup-tune-score"))
+      $("#sup-tune-score").innerHTML = before.score == null ? `<b>${fmt(res.metrics[r.metric])}</b>` : `${fmt(before.score)} → <b>${fmt(res.metrics[r.metric])}</b>`;
   } catch (err) { box.innerHTML = `<div class="alert">${icon("warn")}${esc(err.message)}</div>`; }
 }
 
-function showTune(r) {
-  const def = supParams(r.algo, S.sup.task).find(d => d.key === r.param);
+function showTune(r, before) {
   const lbl = v => r.param === "max_depth" && v === 0 ? "tanpa batas" : String(v);
   const best = r.rows.find(x => x.nilai === r.best);
+  const field = $(`#sup-${r.param}`);
+  if (field) field.closest("div").classList.add("tuned");
   $("#sup-tune").innerHTML = `<br><div class="chart" id="sup-tune-chart"></div>
-    <p class="hint">Tiap nilai <b>${esc(def.label)}</b> dicoba dengan ${r.folds}-fold cross-validation di data train saja, data test tidak disentuh.
-    ${r.metric} CV tertinggi ada di <b>${lbl(r.best)}</b> (${fmt(best.cv)}), jadi nilai itu langsung dipasang dan model dilatih ulang.
-    Kalau garis train jauh di atas garis CV, model mulai overfitting.</p>
-    ${r.notes.map(n => `<p class="hint">${esc(n)}</p>`).join("")}`;
+    <div class="tune-note">
+      <p><b>${esc(r.param)}: ${lbl(before.value)} → ${lbl(r.best)}</b> · ${r.metric} test: <span id="sup-tune-score">${loadingDots}</span></p>
+      <p class="hint">Skor CV ${fmt(best.cv)} dihitung di data train (${r.folds}-fold), skor test biasanya sedikit lebih rendah.</p>
+      ${r.notes.map(n => `<p class="hint">${esc(n)}</p>`).join("")}
+    </div>`;
   Charts.tune("sup-tune-chart", r, lbl);
   Anim.pop("#sup-tune .chart");
 }

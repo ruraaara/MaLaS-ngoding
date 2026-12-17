@@ -433,3 +433,9 @@ input[type=range] { width: 100%; accent-color: var(--lav-deep); }
 /* singkatan MaLaS */
 .acro b { color: var(--lav-deep); font-weight: 800; }
 footer b { color: var(--ink); }
+
+/* panel cari parameter terbaik */
+.tune-note { margin-top: 1.4rem; padding: 1rem 1.2rem; border-radius: 18px; border: 3px solid var(--ink); background: #FFF6D6; }
+.tune-note p { margin: 0 0 .5rem; }
+.tune-note p:last-child { margin-bottom: 0; }
+.tuned select, .tuned .range-num { box-shadow: 0 0 0 4px var(--lime); }
