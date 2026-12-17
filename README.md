@@ -14,11 +14,17 @@ Aplikasi ini mencakup dua jenis pembelajaran mesin, yaitu supervised learning un
 Aplikasi ini memiliki beberapa halaman utama yang mendukung proses analisis, mulai dari memasukkan data hingga melihat hasilnya.
 | Modul | Isi |
 |---|---|
-| **Home** | Hero, fitur utama, kartu tarot anggota tim (bisa digeser), tombol "Mulai Analisis" |
-| **Upload Data** | Drag & drop CSV, validasi batas (5 MB, 5.000 baris, 30 kolom), preview 5 baris, jumlah observasi/variabel, missing values, info kolom, statistik deskriptif |
-| **Supervised Learning** | Pilih target & fitur, klasifikasi atau regresi, 4 algoritma, atur parameter, proporsi train/test, seed. Metrik, visualisasi, tabel prediksi |
-| **Unsupervised Learning** | Pilih fitur numerik, standardisasi, 4 algoritma clustering, bantuan memilih k / eps, metrik, visualisasi, keanggotaan cluster |
-| **Hasil & Download** | Rangkuman analisis terakhir + unduh CSV hasil prediksi / clustering |
+| **Home** | Halaman awal, informasi aplikasi, fitur utama, kartu anggota kelompok, dan tombol untuk memulai analisis. |
+| **Upload Data** | Mengunggah file CSV, melihat preview data, jumlah baris dan kolom, missing values, informasi tipe data, serta statistik deskriptif. |
+| **Supervised Learning** | Memilih variabel target dan prediktor, menentukan jenis analisis, memilih algoritma, serta mengatur parameter model. |
+| **Unsupervised Learning** | Memilih variabel numerik, melakukan standardisasi, menentukan algoritma clustering, dan melihat hasil pengelompokan. |
+| **Hasil & Download** | Melihat ringkasan analisis terakhir dan mengunduh hasil analisis dalam format CSV. |
+
+Batasan file yang dapat diunggah:
+-Ukuran file maksimal 5 MB.
+-Jumlah baris maksimal 5.000.
+-Jumlah kolom maksimal 30.
+-Format file yang digunakan adalah CSV.
 
 ### Algoritma
 
