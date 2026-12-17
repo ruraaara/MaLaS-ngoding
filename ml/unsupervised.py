@@ -11,7 +11,7 @@ from sklearn.preprocessing import StandardScaler
 
 ALGORITHMS = {
     "K-Means": "Dasar · partisi berbasis centroid",
-    "Hierarchical (Agglomerative)": "Advanced · menggabungkan cluster bertahap",  # ganti "Advanced" jadi "Dasar" kalau tidak ada di materi
+    "Hierarchical (Agglomerative)": "Advanced · menggabungkan cluster bertahap",  
     "DBSCAN": "Advanced · berbasis kepadatan, bisa deteksi noise",
     "Gaussian Mixture Model": "Advanced · model probabilistik (soft clustering)",
 }
