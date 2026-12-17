@@ -11,7 +11,7 @@ Aplikasi ini mencakup dua jenis pembelajaran mesin, yaitu supervised learning un
 ---
 
 ## Fitur
-
+Aplikasi ini memiliki beberapa halaman utama yang mendukung proses analisis, mulai dari memasukkan data hingga melihat hasilnya.
 | Modul | Isi |
 |---|---|
 | **Home** | Hero, fitur utama, kartu tarot anggota tim (bisa digeser), tombol "Mulai Analisis" |
