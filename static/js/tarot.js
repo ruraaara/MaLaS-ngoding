@@ -23,6 +23,9 @@ const CARD_COLORS = {
   sun: ["#FFD86B", "#FFF0B8"], peri: ["#93A8FF", "#CDBDFF"],
 };
 
+// inisial nama, mis. "Andara Salbriya Utami" -> "AS"
+const initials = nama => nama.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0].toUpperCase()).join("");
+
 function tarotCard(m, i) {
   const [c1, c2] = CARD_COLORS[m.warna] || CARD_COLORS.lav;
   const art = m.foto
@@ -32,9 +35,10 @@ function tarotCard(m, i) {
     <div class="tarot-inner">
       <span class="corner tl">✦</span><span class="corner tr">✦</span><span class="corner bl">✦</span><span class="corner br">✦</span>
       <div class="numeral">${esc(m.angka)}</div>
-      <div class="arch"><div class="rays"></div>${art}</div>
+      <div class="arch-wrap"><div class="arch"><div class="rays"></div>${art}</div>${m.foto ? "" : `<span class="monogram">${esc(initials(m.nama))}</span>`}</div>
       <div class="ribbon">${esc(m.arcana)}</div>
       <div class="tarot-name">${esc(m.nama)}</div>
+      <div class="tarot-role">${esc(m.peran)}</div>
     </div>
   </article>`;
 }
@@ -113,6 +117,7 @@ const Deck = (() => {
     const el = deck();
     el.addEventListener("pointerdown", e => {
       if (!e.target.closest(".tarot.front") || busy) return;
+      e.preventDefault();
       dragging = true; startX = e.clientX; dx = 0;
       el.setPointerCapture(e.pointerId);
     });
@@ -120,7 +125,8 @@ const Deck = (() => {
       if (!dragging) return;
       dx = e.clientX - startX;
       const front = cards[order[0]];
-      if (Anim.ok) gsap.set(front, { x: dx, rotation: dx / 14 });
+      if (Anim.ok) gsap.set(front, { x: dx, y: -Math.min(Math.abs(dx) / 8, 14), rotation: dx / 14 });
+      else front.style.transform = `translate(${dx}px, 0) rotate(${dx / 14}deg)`;
     });
     const end = () => {
       if (!dragging) return;

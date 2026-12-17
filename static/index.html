@@ -22,7 +22,7 @@
   <a href="#results" data-nav="results"><span class="emo"><i data-icon="chart"></i></span> Hasil & Download</a>
   <div class="side-data" id="side-data"></div>
 </nav>
-<div class="curtain" id="curtain"><span>✦</span></div>
+<div class="curtain" id="curtain"><span><svg viewBox="-22 -22 44 44"><path d="M0-20C3-3 3-3 20 0 3 3 3 3 0 20-3 3-3 3-20 0-3-3-3-3 0-20Z" fill="#C6F432" stroke="#2D2A5A" stroke-width="3"/></svg></span></div>
 
 <main>
 <!-- home -->
@@ -109,15 +109,20 @@
     <div class="section-head reveal center">
       <span class="tag">✦ Tim kami</span>
       <h2>Kenalan sama <mark>para arcana</mark> kami</h2>
-      <p>Geser kartu paling depan ke kiri atau kanan untuk ganti anggota.</p>
+      <p>Lima kartu, lima peran. Tarik kartu paling depan atau klik nomornya untuk kenalan.</p>
     </div>
-    <div class="deck-area">
-      <button class="btn small deck-btn" id="deck-prev" aria-label="Kartu sebelumnya">←</button>
-      <div class="deck" id="deck" tabindex="0" aria-label="Kartu anggota tim"></div>
-      <button class="btn small deck-btn" id="deck-next" aria-label="Kartu berikutnya">→</button>
+    <div class="team-layout">
+      <div class="deck-col">
+        <div class="deck" id="deck" tabindex="0" aria-label="Kartu anggota tim"></div>
+        <div class="deck-nav">
+          <button class="btn small deck-btn" id="deck-prev" aria-label="Kartu sebelumnya"><i data-icon="arrowL"></i></button>
+          <div class="deck-dots" id="deck-dots"></div>
+          <button class="btn small deck-btn" id="deck-next" aria-label="Kartu berikutnya"><i data-icon="arrowR"></i></button>
+        </div>
+        <span class="drag-hint"><i data-icon="hand"></i>Tarik kartu depan ke kiri / kanan</span>
+      </div>
+      <div class="member-info card" id="member-info" aria-live="polite"></div>
     </div>
-    <div class="deck-dots" id="deck-dots"></div>
-    <div class="member-info card" id="member-info" aria-live="polite"></div>
   </section>
 
   <section class="wrap">

@@ -69,17 +69,27 @@ const Anim = (() => {
   }
 
   // transisi tirai antarhalaman
+  let curtainTl = null;
   function transition(swap) {
     if (!ok) { swap(); return; }
-    gsap.timeline()
+    // kalau transisi lama belum selesai (mis. tab ditinggal), tuntaskan dulu
+    if (curtainTl && curtainTl.isActive()) curtainTl.progress(1);
+    curtainTl = gsap.timeline()
       .set("#curtain", { transformOrigin: "bottom" })
       .to("#curtain", { scaleY: 1, duration: .38, ease: "power3.in" })
-      .to("#curtain span", { opacity: 1, rotate: 180, scale: 1.4, duration: .25 }, "-=.1")
+      .fromTo("#curtain span", { opacity: 0, rotate: 0, scale: .6 }, { opacity: 1, rotate: 180, scale: 1.4, duration: .35, ease: "back.out(2)" }, "-=.1")
       .add(() => { swap(); window.scrollTo(0, 0); })
       .set("#curtain", { transformOrigin: "top" })
-      .to("#curtain span", { opacity: 0, duration: .15 })
+      .to("#curtain span", { opacity: 0, rotate: 270, scale: .6, duration: .2 })
       .to("#curtain", { scaleY: 0, duration: .45, ease: "power3.out" });
   }
+
+  // balik ke tab: tuntaskan transisi yang tertahan & hitung ulang posisi scroll
+  if (ok) document.addEventListener("visibilitychange", () => {
+    if (document.hidden) return;
+    if (curtainTl && curtainTl.isActive()) curtainTl.progress(1);
+    if (window.ScrollTrigger) requestAnimationFrame(() => ScrollTrigger.refresh());
+  });
 
   function pop(targets, opts = {}) {
     if (!ok) return;

@@ -45,9 +45,9 @@ def column_info(df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame({
         "Kolom": df.columns,
         "Tipe": ["Numerik" if pd.api.types.is_numeric_dtype(df[c]) else "Kategorik" for c in df.columns],
-        "Nilai unik": [df[c].nunique() for c in df.columns],
-        "Missing": [int(df[c].isna().sum()) for c in df.columns],
-        "Missing (%)": [round(df[c].isna().mean() * 100, 1) for c in df.columns],
+        "Variasi nilai": [df[c].nunique() for c in df.columns],
+        "Sel kosong": [int(df[c].isna().sum()) for c in df.columns],
+        "Sel kosong (%)": [round(df[c].isna().mean() * 100, 1) for c in df.columns],
     })
 
 

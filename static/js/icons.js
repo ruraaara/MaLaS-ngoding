@@ -22,6 +22,9 @@ const ICON_PATHS = {
   check: '<circle cx="16" cy="16" r="12" fill="#7EE8D3"/><path d="m10 16 4 4 8-8"/>',
   download: '<path d="M16 4v15m-6-6 6 6 6-6"/><path d="M5 20v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5"/>',
   sparkle: '<path d="M16 3c1.5 7 4 9.5 11 13-7 3.5-9.5 6-11 13-1.5-7-4-9.5-11-13 7-3.5 9.5-6 11-13Z" fill="#C6F432"/>',
+  arrowL: '<path d="M26 16H7m7-7-7 7 7 7"/>',
+  arrowR: '<path d="M6 16h19m-7-7 7 7-7 7"/>',
+  hand: '<path d="M12 17V7a2 2 0 0 1 4 0v8-2a2 2 0 0 1 4 0v3-1a2 2 0 0 1 4 0v5c0 5-3 8-8 8-3 0-5-1.5-6.5-4L7 19a2 2 0 0 1 3.2-2.3Z" fill="#FFD1E8"/><path d="M3 8h5M5 6 3 8l2 2M24 6h5M27 4l2 2-2 2"/>',
   ghost: '<path d="M7 27V14a9 9 0 0 1 18 0v13l-3-2-3 2-3-2-3 2-3-2Z" fill="#fff"/><circle cx="13" cy="14" r="1.6" fill="#2D2A5A"/><circle cx="19" cy="14" r="1.6" fill="#2D2A5A"/>',
 };
 

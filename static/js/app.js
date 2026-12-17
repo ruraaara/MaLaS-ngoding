@@ -176,12 +176,17 @@ function renderUpload() {
     ${stats([
       ["Observasi", fmt(s.rows), "jumlah baris"],
       ["Variabel", fmt(s.cols), `${nNum} numerik · ${s.cols - nNum} kategorik`],
-      ["Missing values", fmt(s.missing_total), "sel kosong"],
-      ["Baris ber-missing", fmt(s.missing_rows), `${(s.missing_rows / s.rows * 100).toFixed(1)}% dari data`],
-      ["Duplikat", fmt(s.duplicates), "baris identik"],
+      ["Sel kosong", fmt(s.missing_total), "total sel tanpa isi"],
+      ["Baris tidak lengkap", fmt(s.missing_rows), `${(s.missing_rows / s.rows * 100).toFixed(1)}% baris punya sel kosong`],
+      ["Baris duplikat", fmt(s.duplicates), "baris yang isinya kembar"],
     ])}
     <div class="card"><h3 class="fredoka inline-ico">${icon("eye", 28)}Preview 5 baris pertama</h3><br>${table(s.preview, s.columns)}
-      <details><summary>${icon("list")}Info tiap kolom (tipe, nilai unik, missing)</summary>${table(s.column_info)}</details>
+      <details><summary>${icon("list")}Info tiap kolom</summary>
+        <ul class="legend">
+          <li><b>Tipe</b> Numerik = angka, Kategorik = teks/label.</li>
+          <li><b>Variasi nilai</b> banyaknya nilai berbeda di kolom itu (mis. kolom jenis kelamin biasanya 2).</li>
+          <li><b>Sel kosong</b> jumlah baris yang kolom ini tidak diisi, dan persentasenya dari seluruh baris.</li>
+        </ul>${table(s.column_info)}</details>
       ${s.describe.length ? `<details><summary>${icon("table")}Statistik deskriptif kolom numerik</summary>${table(s.describe)}</details>` : ""}
     </div>
     <div class="next-row"><button class="btn purple big" id="btn-next">Pilih Metode / Lanjut →</button></div>
@@ -292,7 +297,7 @@ function supParams(algo, task) {
 
 function guessTask(target) {
   const info = S.summary.column_info.find(c => c.Kolom === target);
-  return info.Tipe === "Numerik" && info["Nilai unik"] > 10 ? "Regresi" : "Klasifikasi";
+  return info.Tipe === "Numerik" && info["Variasi nilai"] > 10 ? "Regresi" : "Klasifikasi";
 }
 
 function initSupCfg() {
