@@ -21,6 +21,7 @@ Aplikasi ini memiliki beberapa halaman utama yang mendukung proses analisis, mul
 | **Hasil & Download** | Melihat ringkasan analisis terakhir dan mengunduh hasil analisis dalam format CSV. |
 
 Batasan file yang dapat diunggah:
+
 -Ukuran file maksimal 5 MB.
 -Jumlah baris maksimal 5.000.
 -Jumlah kolom maksimal 30.
